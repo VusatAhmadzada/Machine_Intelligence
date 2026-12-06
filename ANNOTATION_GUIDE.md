@@ -21,11 +21,16 @@ single-annotator annotations. If practical, revisit a random subset after a
 few days without looking at your earlier labels and report self-agreement as a
 consistency check. This does not replace independent annotators.
 
-Allowed labels:
+The Azerbaijani pilot annotation interface currently supports four emotion
+labels:
 
 ```text
-neutral, calm, happy, sad, angry, fearful, disgust, surprised
+neutral, happy, sad, angry
 ```
+
+Choose `unclear` in the interface when speech is present but its emotion cannot
+be judged confidently; it is saved as `exclude`, not as an emotion class.
+Music- or noise-only segments are also excluded.
 
 Label the voice, not the plot or subtitles. Exclude segments with music
 masking speech, multiple indistinguishable speakers, unintelligible speech, or

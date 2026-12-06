@@ -56,6 +56,19 @@ Azerbaijani run is reproducible only when you have authorized access to the
 audio and the corresponding labeled manifest. Without those files, use the
 English RAVDESS benchmark for the demonstration.
 
+For full manual review, movie-specific notebooks cover every VAD candidate:
+
+```powershell
+jupyter notebook notebooks/Annotate_Qaynana_All_Segments.ipynb
+jupyter notebook notebooks/Annotate_Ogey_Ana_All_Segments.ipynb
+```
+
+Qaynana's full manifest carries forward the 100 annotations from the first two
+batches; the earlier batch files remain unchanged. The two notebooks write to
+separate movie-specific annotation CSVs. Ogey Ana currently has no saved labels.
+VAD candidates may be music or noise, so they must be listened to and reviewed;
+unreviewed candidates are not used by the supervised training pipeline.
+
 Generate candidate speech timestamps and an annotation manifest:
 
 ```powershell
@@ -117,7 +130,12 @@ For another Azerbaijani corpus, create a CSV with `filepath`, `label`, and
 `speaker_id`. Segment-level manifests can also provide `start_seconds` and
 `end_seconds`; both columns are required together. Blank labels are ignored.
 
-Use the shared labels:
+RAVDESS has eight emotion classes, while the current Azerbaijani annotation
+pilot uses four (`neutral`, `happy`, `sad`, `angry`). Cross-language evaluation
+uses only labels present in both datasets. The Azerbaijani `unclear` selection
+excludes a segment; it is not an emotion class.
+
+RAVDESS labels:
 
 ```text
 neutral, calm, happy, sad, angry, fearful, disgust, surprised

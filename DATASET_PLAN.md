@@ -42,9 +42,9 @@ The team should provide:
 - Conversation identifier, if available
 - Existing train/test split or a way to recreate one
 
-## Minimum label map
+## Emotion labels and cross-language comparison
 
-The comparison uses these shared labels:
+RAVDESS provides eight English emotion categories:
 
 ```text
 neutral
@@ -57,8 +57,17 @@ disgust
 surprised
 ```
 
-Do not merge labels silently. Record every label mapping in the manifest or
-data-preparation code and keep the original label in a separate column.
+The current Azerbaijani annotation interface uses a four-class subset:
+
+```text
+neutral, happy, sad, angry
+```
+
+`unclear` is an annotation decision that excludes a segment; it is not an
+emotion class. Direct cross-language comparisons must use only categories
+present in both labeled datasets. Do not invent Azerbaijani examples for the
+other RAVDESS classes or merge labels silently. Record any future label mapping
+in the manifest or data-preparation code and preserve the original label.
 
 ## Current next step
 
