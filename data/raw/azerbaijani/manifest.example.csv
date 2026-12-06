@@ -1,0 +1,3 @@
+filepath,label,speaker_id,conversation_id
+example_speaker_01_neutral.wav,neutral,speaker_01,conversation_001
+example_speaker_01_angry.wav,angry,speaker_01,conversation_001

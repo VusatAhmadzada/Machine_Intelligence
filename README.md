@@ -21,6 +21,20 @@ supported without a human-annotated conversation definition.
 
 ## Setup
 
+Audio files are stored with Git LFS (about 3.8 GiB total). Install Git LFS
+before cloning, then retrieve the LFS objects after cloning:
+
+```powershell
+git lfs install
+git clone https://github.com/VusatAhmadzada/Machine_Intelligence.git
+cd Machine_Intelligence
+git lfs pull
+```
+
+Public clones download the audio and count toward the repository owner's LFS
+bandwidth quota. See [dataset rights and attribution](data/DATASET_RIGHTS.md)
+before reusing any dataset.
+
 Open PowerShell in the cloned repository root (the folder containing
 `requirements.txt`), then run:
 
@@ -32,29 +46,31 @@ pip install -r requirements.txt
 python -m ipykernel install --user --name emotion-project --display-name "Emotion Project"
 ```
 
-## Download and inspect the English benchmark
+## Prepare and inspect the English benchmark
 
 ```powershell
 python src/download_ravdess.py
 python src/train.py --language english --ravdess-dir data/raw/ravdess
 ```
 
-RAVDESS is released for non-commercial academic use under
-CC BY-NC-SA 4.0. Do not present it as a replacement for real Azerbaijani
+The RAVDESS archive and extracted audio are included. The script extracts the
+existing archive. RAVDESS is released for non-commercial academic use under CC
+BY-NC-SA 4.0. Do not present it as a replacement for real Azerbaijani
 customer-service recordings.
 
 ## Azerbaijani movie-audio pilot
 
-The pilot WAV is kept locally at:
+The movie WAVs and annotation manifests are included using Git LFS:
 
 ```text
 data/raw/azerbaijani/source/Qaynana_1978_filmi.wav
+data/raw/azerbaijani/source/Ogey_ana_1958.wav
+data/raw/azerbaijani/source/Mehelle_2003_Film.wav
 ```
 
-The movie WAV and annotation CSVs are not included in the repository. The
-Azerbaijani run is reproducible only when you have authorized access to the
-audio and the corresponding labeled manifest. Without those files, use the
-English RAVDESS benchmark for the demonstration.
+See [data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md) for source permissions and
+reuse conditions. The Qaynana and Ogey Ana candidate manifests and Qaynana
+annotations are under `data/processed/azerbaijani/`.
 
 For full manual review, movie-specific notebooks cover every VAD candidate:
 
@@ -63,11 +79,11 @@ jupyter notebook notebooks/Annotate_Qaynana_All_Segments.ipynb
 jupyter notebook notebooks/Annotate_Ogey_Ana_All_Segments.ipynb
 ```
 
-Qaynana's full manifest carries forward the 100 annotations from the first two
-batches; the earlier batch files remain unchanged. The two notebooks write to
-separate movie-specific annotation CSVs. Ogey Ana currently has no saved labels.
-VAD candidates may be music or noise, so they must be listened to and reviewed;
-unreviewed candidates are not used by the supervised training pipeline.
+Qaynana's full manifest carries forward the 100 reviewed annotations. The
+notebooks write to separate movie-specific annotation CSVs. Ogey Ana currently
+has no saved labels. VAD candidates may be music or noise, so they must be
+listened to and reviewed; unreviewed candidates are not used by the supervised
+training pipeline.
 
 Generate candidate speech timestamps and an annotation manifest:
 

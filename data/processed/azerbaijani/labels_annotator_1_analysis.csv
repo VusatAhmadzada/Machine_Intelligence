@@ -1,0 +1,101 @@
+﻿segment_id,filepath,start_seconds,end_seconds,duration_seconds,source_title,language,speaker_id,label_annotator_1,label_annotator_2,label,review_status,notes
+segment_00001,Qaynana_1978_filmi.wav,6.18,13.98,7.8,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,"Thunder noises and then Cennet says ""I am not like other mother-in-laws"""
+segment_00007,Qaynana_1978_filmi.wav,160.35,172.35,12.0,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00013,Qaynana_1978_filmi.wav,276.36,277.08,0.72,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00019,Qaynana_1978_filmi.wav,399.66,402.54,2.88,Qaynana (1978),azerbaijani,Ayaz_(husband),,,neutral,keep,"""Your mother-in-law is angry again"""
+segment_00025,Qaynana_1978_filmi.wav,499.89,508.41,8.52,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet complaining about her daughter-in-law
+segment_00031,Qaynana_1978_filmi.wav,622.05,624.78,2.73,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet shouting at her daughter-in-law
+segment_00037,Qaynana_1978_filmi.wav,724.44,726.6,2.16,Qaynana (1978),azerbaijani,Sevda_(daughter-in-law),,,sad,keep,Sevda complaining to Ayaz about his mother
+segment_00043,Qaynana_1978_filmi.wav,801.75,802.32,0.57,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00049,Qaynana_1978_filmi.wav,852.48,855.3,2.82,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet discussing about her new daughter-in-law
+segment_00055,Qaynana_1978_filmi.wav,918.6,927.78,9.18,Qaynana (1978),azerbaijani,,,,,exclude,"3 of them discussing about Ayaz's new wife, which is also Cennet's new duaghter-in-law"
+segment_00062,Qaynana_1978_filmi.wav,1027.35,1036.89,9.54,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet praying that new daughter-in-law is nice and succesful
+segment_00068,Qaynana_1978_filmi.wav,1102.56,1105.14,2.58,Qaynana (1978),azerbaijani,Eli_(nephew),,,happy,keep,"Eli singing in a musical for Cennet, which is his aunt"
+segment_00074,Qaynana_1978_filmi.wav,1162.02,1166.31,4.29,Qaynana (1978),azerbaijani,,,,,exclude,"Eli is asking for money from Cennet, and Cennet is replying"
+segment_00080,Qaynana_1978_filmi.wav,1235.04,1247.04,12.0,Qaynana (1978),azerbaijani,,,,,exclude,Discussing about the loan money and Eli asks more
+segment_00086,Qaynana_1978_filmi.wav,1327.08,1328.82,1.74,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,"""Look to me. Someone is coming"" - Cennet"
+segment_00092,Qaynana_1978_filmi.wav,1411.98,1414.71,2.73,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet is happy to see her new daughter-in-law Afet
+segment_00098,Qaynana_1978_filmi.wav,1498.74,1499.85,1.11,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00104,Qaynana_1978_filmi.wav,1597.83,1598.37,0.54,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00110,Qaynana_1978_filmi.wav,1642.17,1644.45,2.28,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00116,Qaynana_1978_filmi.wav,1723.2,1723.77,0.57,Qaynana (1978),azerbaijani,,,,,exclude,Cennet giggling
+segment_00123,Qaynana_1978_filmi.wav,1842.51,1845.63,3.12,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet complaining about her new daughter-in-law
+segment_00129,Qaynana_1978_filmi.wav,1899.48,1900.44,0.96,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet is angry
+segment_00135,Qaynana_1978_filmi.wav,2074.26,2074.86,0.6,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00141,Qaynana_1978_filmi.wav,2149.74,2150.46,0.72,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,neutral,keep,Afet says goodbye as she leaves for an event
+segment_00147,Qaynana_1978_filmi.wav,2236.68,2237.19,0.51,Qaynana (1978),azerbaijani,,,,,exclude,sigh
+segment_00153,Qaynana_1978_filmi.wav,2306.04,2306.85,0.81,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00159,Qaynana_1978_filmi.wav,2358.84,2360.37,1.53,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,Cennet exclaims that she almost fell
+segment_00165,Qaynana_1978_filmi.wav,2407.05,2408.73,1.68,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,Cennet locks the door of Afet's things
+segment_00171,Qaynana_1978_filmi.wav,2469.27,2472.24,2.97,Qaynana (1978),azerbaijani,Sedaqet_(neighbor),,,sad,keep,Sedaqet panicking and calling for Afet
+segment_00177,Qaynana_1978_filmi.wav,2542.44,2543.94,1.5,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00184,Qaynana_1978_filmi.wav,2620.74,2621.94,1.2,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,angry,keep,"Afet: ""Except my mother-in-law"""
+segment_00190,Qaynana_1978_filmi.wav,2710.05,2720.34,10.29,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet complaining about her new daughter-in-law
+segment_00196,Qaynana_1978_filmi.wav,2792.34,2799.06,6.72,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,angry,keep,"Afet fighting with Cennet, her mother-in-law."
+segment_00202,Qaynana_1978_filmi.wav,2871.18,2874.15,2.97,Qaynana (1978),azerbaijani,,,,,exclude,music piano
+segment_00208,Qaynana_1978_filmi.wav,2952.84,2956.02,3.18,Qaynana (1978),azerbaijani,Ilqar_(friend_of_Ayaz),,,neutral,keep,Talking to Ayaz
+segment_00214,Qaynana_1978_filmi.wav,3059.58,3061.47,1.89,Qaynana (1978),azerbaijani,,,,,exclude,music chorus
+segment_00220,Qaynana_1978_filmi.wav,3143.58,3144.45,0.87,Qaynana (1978),azerbaijani,,,,,exclude,music trumpet
+segment_00226,Qaynana_1978_filmi.wav,3215.37,3216.36,0.99,Qaynana (1978),azerbaijani,,,,,exclude,music chorus
+segment_00232,Qaynana_1978_filmi.wav,3290.58,3294.21,3.63,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,angry,keep,Afet shouting to Cennet
+segment_00238,Qaynana_1978_filmi.wav,3381.84,3382.53,0.69,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00245,Qaynana_1978_filmi.wav,3484.02,3485.07,1.05,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00251,Qaynana_1978_filmi.wav,3554.58,3555.57,0.99,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,Cennet says that Afet is crazy in a quiet voice
+segment_00257,Qaynana_1978_filmi.wav,3672.69,3673.23,0.54,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00263,Qaynana_1978_filmi.wav,3750.24,3751.41,1.17,Qaynana (1978),azerbaijani,,,,,exclude,piano
+segment_00269,Qaynana_1978_filmi.wav,3847.62,3848.58,0.96,Qaynana (1978),azerbaijani,,,,,exclude,shouting
+segment_00275,Qaynana_1978_filmi.wav,3912.93,3915.51,2.58,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,"Cennet: ""This is doctor Sevda's house"""
+segment_00281,Qaynana_1978_filmi.wav,3972.93,3974.01,1.08,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00287,Qaynana_1978_filmi.wav,4069.23,4071.72,2.49,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,"Cennet: ""put these flowers into the vase"""
+segment_00293,Qaynana_1978_filmi.wav,4162.35,4164.06,1.71,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00300,Qaynana_1978_filmi.wav,4294.05,4297.56,3.51,Qaynana (1978),azerbaijani,Ayaz_(husband),,,happy,keep,Ayaz singing while playing piano in a musical scene
+segment_00002,Qaynana_1978_filmi.wav,18.18,18.84,0.66,Qaynana (1978),azerbaijani,,,,,exclude,Noise
+segment_00008,Qaynana_1978_filmi.wav,208.35,219.72,11.37,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00014,Qaynana_1978_filmi.wav,288.63,299.61,10.98,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00020,Qaynana_1978_filmi.wav,410.25,411.09,0.84,Qaynana (1978),azerbaijani,,,,,exclude,gasp
+segment_00026,Qaynana_1978_filmi.wav,513.6,519.09,5.49,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet scolding her daughter-in-law Sevda
+segment_00032,Qaynana_1978_filmi.wav,651.36,656.94,5.58,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet playing with her grandkid
+segment_00038,Qaynana_1978_filmi.wav,741.39,741.96,0.57,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00044,Qaynana_1978_filmi.wav,807.33,807.84,0.51,Qaynana (1978),azerbaijani,Ilqar_(friend_of_Ayaz),,,happy,keep,"""Come"""
+segment_00050,Qaynana_1978_filmi.wav,863.28,872.43,9.15,Qaynana (1978),azerbaijani,,,,,exclude,Two speakers at the same time with same emotions
+segment_00056,Qaynana_1978_filmi.wav,942.18,949.08,6.9,Qaynana (1978),azerbaijani,Ilqar_(friend_of_Ayaz),,,happy,keep,Ilqar introducing Cennet her new daughter-in-law Afet
+segment_00061,Qaynana_1978_filmi.wav,1016.85,1017.42,0.57,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00067,Qaynana_1978_filmi.wav,1084.98,1090.29,5.31,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet talking and laughing
+segment_00073,Qaynana_1978_filmi.wav,1155.54,1157.61,2.07,Qaynana (1978),azerbaijani,Eli_(nephew),,,neutral,keep,Eli talking about his pharmacy building
+segment_00081,Qaynana_1978_filmi.wav,1262.49,1263.48,0.99,Qaynana (1978),azerbaijani,,,,,exclude,"cannot identify, but it is Cennet's voice"
+segment_00087,Qaynana_1978_filmi.wav,1333.47,1333.98,0.51,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00093,Qaynana_1978_filmi.wav,1423.98,1435.08,11.1,Qaynana (1978),azerbaijani,Ilqar_(friend_of_Ayaz),,,happy,keep,Ilqar talking to Cennet
+segment_00099,Qaynana_1978_filmi.wav,1513.38,1514.1,0.72,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00105,Qaynana_1978_filmi.wav,1605.09,1608.18,3.09,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet in a musical section talking about her new daughter-in-law
+segment_00111,Qaynana_1978_filmi.wav,1660.08,1665.93,5.85,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00117,Qaynana_1978_filmi.wav,1734.78,1741.95,7.17,Qaynana (1978),azerbaijani,,,,,exclude,Too many voices
+segment_00122,Qaynana_1978_filmi.wav,1826.25,1834.2,7.95,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet scolding her new daughter-in-law Afet
+segment_00128,Qaynana_1978_filmi.wav,1888.83,1891.5,2.67,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet demanding Afet to give her things
+segment_00134,Qaynana_1978_filmi.wav,1967.16,1967.97,0.81,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00140,Qaynana_1978_filmi.wav,2144.01,2144.52,0.51,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00146,Qaynana_1978_filmi.wav,2210.7,2212.8,2.1,Qaynana (1978),azerbaijani,,,,,exclude,phone ringing
+segment_00154,Qaynana_1978_filmi.wav,2314.62,2316.51,1.89,Qaynana (1978),azerbaijani,,,,,exclude,gasp
+segment_00160,Qaynana_1978_filmi.wav,2366.19,2367.0,0.81,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00166,Qaynana_1978_filmi.wav,2414.88,2418.81,3.93,Qaynana (1978),azerbaijani,Sedaqet_(neighbor),,,sad,keep,Sedaqet talking to Cennet and Cennet replying
+segment_00172,Qaynana_1978_filmi.wav,2480.64,2481.81,1.17,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00178,Qaynana_1978_filmi.wav,2546.58,2549.28,2.7,Qaynana (1978),azerbaijani,,,,,exclude,dog barking
+segment_00183,Qaynana_1978_filmi.wav,2610.15,2611.29,1.14,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,angry,keep,Afet calling to police
+segment_00189,Qaynana_1978_filmi.wav,2689.14,2689.89,0.75,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,neutral,keep,Afet saying hello on phone
+segment_00195,Qaynana_1978_filmi.wav,2766.72,2768.07,1.35,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet exclaiming who owns the house
+segment_00201,Qaynana_1978_filmi.wav,2860.83,2861.46,0.63,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00207,Qaynana_1978_filmi.wav,2929.62,2931.72,2.1,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,neutral,keep,Cennet conversing
+segment_00213,Qaynana_1978_filmi.wav,3045.27,3047.49,2.22,Qaynana (1978),azerbaijani,,,,,exclude,musical
+segment_00219,Qaynana_1978_filmi.wav,3128.46,3129.12,0.66,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00227,Qaynana_1978_filmi.wav,3220.86,3221.49,0.63,Qaynana (1978),azerbaijani,,,,,exclude,music
+segment_00233,Qaynana_1978_filmi.wav,3310.74,3311.52,0.78,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00239,Qaynana_1978_filmi.wav,3388.8,3389.7,0.9,Qaynana (1978),azerbaijani,Afet_(new_daughter-in-law),,,happy,keep,Afet calling for her pet dog
+segment_00244,Qaynana_1978_filmi.wav,3466.74,3467.28,0.54,Qaynana (1978),azerbaijani,,,,,exclude,door opening
+segment_00250,Qaynana_1978_filmi.wav,3547.02,3547.83,0.81,Qaynana (1978),azerbaijani,,,,,exclude,gasp
+segment_00256,Qaynana_1978_filmi.wav,3667.59,3668.22,0.63,Qaynana (1978),azerbaijani,,,,,exclude,Cannot identify
+segment_00262,Qaynana_1978_filmi.wav,3735.0,3735.66,0.66,Qaynana (1978),azerbaijani,,,,,exclude,noise
+segment_00268,Qaynana_1978_filmi.wav,3832.71,3841.47,8.76,Qaynana (1978),azerbaijani,,,,,exclude,Too many people talking
+segment_00274,Qaynana_1978_filmi.wav,3906.21,3907.38,1.17,Qaynana (1978),azerbaijani,,,,,exclude,phone ringing
+segment_00280,Qaynana_1978_filmi.wav,3965.16,3965.88,0.72,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,angry,keep,Cennet says back off
+segment_00286,Qaynana_1978_filmi.wav,4055.94,4058.61,2.67,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet greeting someone
+segment_00292,Qaynana_1978_filmi.wav,4149.87,4152.45,2.58,Qaynana (1978),azerbaijani,Ilqar_(friend_of_Ayaz),,,happy,keep,Ilqar talking to Cennet
+segment_00299,Qaynana_1978_filmi.wav,4286.01,4288.08,2.07,Qaynana (1978),azerbaijani,Cennet_(mother-in-law),,,happy,keep,Cennet missing his husband
