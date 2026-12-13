@@ -71,10 +71,15 @@ def resolve_manifest_filepath(
         audio_path = Path(audio_path.name)
 
     manifest_relative_path = manifest_path.parent / audio_path
-    if manifest_relative_path.exists() or audio_path.name != str(audio_path):
+    root = project_root or Path(__file__).resolve().parents[1]
+    if manifest_relative_path.exists():
+        return str(manifest_relative_path)
+    if audio_path.name != str(audio_path):
+        # a relative path with folders: try it from the project root too
+        if (root / audio_path).exists():
+            return str(root / audio_path)
         return str(manifest_relative_path)
 
-    root = project_root or Path(__file__).resolve().parents[1]
     source_relative_path = (
         root / "data" / "raw" / language / "source" / audio_path.name
     )

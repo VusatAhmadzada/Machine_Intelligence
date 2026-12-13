@@ -42,6 +42,7 @@ Delivered on October 14 with the earlier deck; listed here for completeness.
 
 | Item | Why it matters | Action |
 |---|---|---|
+| Earlier ADA dataset | About 7,400 labelled Azerbaijani segments may exist, but are private | Request permission, exports and audio (`docs/EXTERNAL_DATASET_ADA_2023.md`), then run `src/import_label_studio.py` |
 | More Azerbaijani labels from two annotators | Azerbaijani conclusions rest on 42 clips, 5 speakers, one annotator | Annotate `annotation_batches/batch_01–06` (REPORT §8) |
 | AI-use disclosure | Claude wrote most of the new code and the report draft | Keep REPORT §12 and the final slide; edit it to match the syllabus AI policy |
 | Pretrained-encoder run (optional) | Needs Hugging Face access | `pip install transformers` and `python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/wav2vec2-base` |

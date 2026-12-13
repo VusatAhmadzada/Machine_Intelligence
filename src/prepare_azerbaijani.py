@@ -28,11 +28,19 @@ DEFAULT_INPUTS = [
 DEFAULT_OUTPUT = Path("data/processed/azerbaijani/azerbaijani_labels_clean.csv")
 # agreed labels written by annotation_agreement.py are picked up automatically
 ADJUDICATED = Path("data/processed/azerbaijani/annotations")
+# external datasets converted by import_label_studio.py (only with permission)
+IMPORTED = Path("data/processed/azerbaijani/imported")
 
 
 def normalise_speaker(value: str, source_title: str) -> str:
-    """Lower-case, unify separators and prefix with the film to keep IDs unique."""
+    """Lower-case, unify separators and prefix with the film to keep IDs unique.
+
+    Imported rows that are already grouped by film (``film_<name>``) are kept
+    as they are, so all parts of one film stay in the same group.
+    """
     text = str(value).strip().lower()
+    if text.startswith("film_"):
+        return text
     text = re.sub(r"[\s\-]+", "_", text)
     text = re.sub(r"_+", "_", text)
     film = re.sub(r"[^a-z0-9]+", "_", str(source_title).lower()).strip("_")
@@ -105,7 +113,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
-    inputs = list(args.inputs) + sorted(ADJUDICATED.glob("*__adjudicated.csv"))
+    inputs = (list(args.inputs) + sorted(ADJUDICATED.glob("*__adjudicated.csv"))
+              + sorted(IMPORTED.glob("*.csv")))
     frames = [pd.read_csv(path) for path in inputs if path.exists()]
     print("inputs:", ", ".join(str(p) for p in inputs if p.exists()))
     clean, summary = clean_annotations(frames)

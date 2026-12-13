@@ -142,6 +142,15 @@ report explains how many batches are needed and why; see the
 *Data requirements* section of [`docs/REPORT.md`](docs/REPORT.md).
 The original notebooks (`notebooks/Annotate_*.ipynb`) still work.
 
+## Earlier ADA University dataset (not yet available)
+
+Notebooks from an earlier ADA University project (Mammadli, Huseynova, Majid
+& Rustamov, 2025) describe about 7,400 labelled Azerbaijani film segments.
+The audio and labels were never published and are not in this repository.
+[`docs/EXTERNAL_DATASET_ADA_2023.md`](docs/EXTERNAL_DATASET_ADA_2023.md)
+lists what to request from the authors. Once they give permission,
+`src/import_label_studio.py` adds their Label Studio exports in one step.
+
 ## Project layout
 
 ```text
@@ -169,6 +178,7 @@ src/
   efficiency_probe.py        latency / memory / size measurement
   inference.py, timeline.py  prediction on new audio, emotion timeline
   prepare_azerbaijani.py     clean manifest from human annotations
+  import_label_studio.py     import an external Label Studio export (with permission)
   make_annotation_batches.py, annotation_agreement.py
   validate_data.py, make_figures.py, pretrained.py
   train.py, cross_language.py, segment_audio.py, ...   original pipeline (kept)

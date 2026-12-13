@@ -46,10 +46,13 @@ Our project does not reproduce that study. It differs in six ways:
 | Long audio | Single clips | Emotion timeline over long recordings (demo) |
 | Data | Existing corpora | New annotation pipeline for Azerbaijani film audio, with agreement checks |
 
-A 2022 ADA University MSc thesis (M. Aslanov, *A Non-Linguistic Speech
-Emotion Recognition*) has a section on an Azerbaijani dataset. It may be the
-"previous ADA researchers' dataset" the team asked about; it is worth
-following up.
+The team also obtained five notebooks from what appears to be the data
+pipeline behind that paper. They describe about 7,400 Label Studio segments
+from Azerbaijani films and series, plus acted recordings, in six emotions.
+The audio and full labels were stored privately and are not available.
+[`EXTERNAL_DATASET_ADA_2023.md`](EXTERNAL_DATASET_ADA_2023.md) records what
+was found, what to request and how to import the data. Nothing from those
+notebooks is used in this report.
 
 ## 3. Data
 
@@ -393,7 +396,9 @@ How the team should run it:
 
 ## 10. Future work
 
-1. Annotate the six batches with two annotators, then rerun everything. This
+1. Ask the ADA authors for permission and their Label Studio exports and
+   audio (`docs/EXTERNAL_DATASET_ADA_2023.md`). Also annotate the six
+   batches with two annotators, then rerun everything. More Azerbaijani data
    is the single most valuable step.
 2. Run the pretrained-encoder experiment, which is expected to help most on
    the small Azerbaijani set.
@@ -417,7 +422,7 @@ python src/make_figures.py
 ```
 
 Seeds are fixed (42). The full run takes about 35 minutes on 2 CPU cores.
-`pytest` runs 46 tests.
+`pytest` runs 47 tests.
 
 ## 12. AI-use disclosure
 

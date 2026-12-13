@@ -30,3 +30,13 @@ The permission is for this project repository; it is not an open license or a
 grant of rights for unrelated reuse. Users must obtain their own permission
 before reusing or redistributing these recordings or derivative annotations.
 The source-specific annotation CSV files are included for reproducibility.
+
+## Earlier ADA University dataset (not included)
+
+The Azerbaijani speech-emotion data annotated by Mammadli, Huseynova, Majid
+and Rustamov (ADA University, 2023) is **not** part of this repository. Use
+it only with written permission from its creators, record that permission
+here, and cite: Mammadli, U., Huseynova, A., Majid, L., & Rustamov, S.
+(2025). Cross-Linguistic Speech Emotion Detection Using Convolutional Neural
+Networks. Proc. CSCI 2024, Springer, pp. 299–310.
+https://doi.org/10.1007/978-3-031-95130-5_24

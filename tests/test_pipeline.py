@@ -309,3 +309,45 @@ def test_clean_azerbaijani_manifest_loads_real_segments():
     assert len(frame) >= 45 and frame["speaker_id"].notna().all()
     audio = load_clip(frame.iloc[0])
     assert audio.dtype == np.float32 and len(audio) > SR * 0.3
+
+
+# --- external Label Studio import (synthetic export, same format) ----------
+
+def test_label_studio_import_keeps_timestamps_and_groups_by_film(tmp_path):
+    import json as _json
+    import soundfile as sf
+    from import_label_studio import film_key, import_exports
+
+    audio_dir = tmp_path / "audio"
+    audio_dir.mkdir()
+    for name in ["boyuk dayaq part1.wav", "boyuk dayaq part2.wav"]:
+        sf.write(audio_dir / name, np.zeros(SR * 20, dtype=np.float32), SR)
+    regions = [
+        {"start": 1.0, "end": 3.5, "channel": 0, "labels": ["angry"]},
+        {"start": 4.0, "end": 6.0, "channel": 0, "labels": ["surprisurprised "]},
+        {"start": 7.0, "end": 9.0, "channel": 0, "labels": ["happy", "sad"]},
+    ]
+    export = pd.DataFrame([
+        {"annotation_id": 1, "annotator": 1, "id": 10, "audio": "/data/upload/20/86a43715-B%C3%B6y%C3%BCk_dayaq.wav",
+         "labels": _json.dumps(regions), "name of csv": "boyuk dayaq part1",
+         "audio_wavs": "/content/drive/MyDrive/wav/boyuk dayaq part1.wav"},
+        {"annotation_id": 2, "annotator": 1, "id": 11, "audio": "/data/upload/21/6e01e90e-x.wav",
+         "labels": _json.dumps(regions[:1]), "name of csv": "boyuk dayaq part2",
+         "audio_wavs": "/content/drive/MyDrive/wav/boyuk dayaq part2.wav"},
+        {"annotation_id": 3, "annotator": 1, "id": 12, "audio": "/data/upload/4/aa-missing.wav",
+         "labels": _json.dumps(regions[:1]), "name of csv": "missing film", "audio_wavs": "/content/missing.wav"},
+    ])
+    csv = tmp_path / "all_data.csv"
+    export.to_csv(csv, index=False)
+
+    frame, summary = import_exports([csv], audio_dir, tmp_path)
+    assert summary["segments"] == 3 and summary["regions_with_multiple_labels_skipped"] == 1
+    assert summary["recordings_missing"] == ["missing.wav"]
+    assert set(frame["label"]) == {"angry", "surprised"}
+    assert frame["speaker_id"].nunique() == 1  # both parts of the film form one group
+    assert film_key("boyuk dayaq part2") == "boyuk_dayaq"
+    assert frame.iloc[0]["start_seconds"] == 1.0 and frame.iloc[0]["end_seconds"] == 3.5
+
+    clean, _ = clean_annotations([frame])
+    assert set(clean["label"]) == {"angry"}  # 'surprised' is not one of the four project labels
+    assert clean["speaker_id"].unique().tolist() == ["film_boyuk_dayaq"]
