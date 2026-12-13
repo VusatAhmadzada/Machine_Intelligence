@@ -1,0 +1,142 @@
+{
+  "exported_clips": 400,
+  "accepted": 396,
+  "excluded": 4,
+  "exclusion_reasons": {
+    "near_silent": 4
+  },
+  "accepted_by_label": {
+    "neutral": 99,
+    "happy": 99,
+    "sad": 98,
+    "angry": 100
+  },
+  "accepted_by_film": {
+    "Baba payi": {
+      "angry": 9,
+      "happy": 3,
+      "neutral": 8,
+      "sad": 4
+    },
+    "Basabas": {
+      "angry": 9,
+      "happy": 0,
+      "neutral": 8,
+      "sad": 2
+    },
+    "Beyin ogurlanmasi": {
+      "angry": 9,
+      "happy": 5,
+      "neutral": 9,
+      "sad": 3
+    },
+    "Boyuk dayaq": {
+      "angry": 9,
+      "happy": 15,
+      "neutral": 8,
+      "sad": 9
+    },
+    "Gelinler": {
+      "angry": 10,
+      "happy": 15,
+      "neutral": 9,
+      "sad": 18
+    },
+    "Goz hekimi": {
+      "angry": 1,
+      "happy": 1,
+      "neutral": 1,
+      "sad": 1
+    },
+    "Gun kecdi (1971)": {
+      "angry": 9,
+      "happy": 12,
+      "neutral": 8,
+      "sad": 12
+    },
+    "Kazbek qutusu (1958)": {
+      "angry": 7,
+      "happy": 6,
+      "neutral": 9,
+      "sad": 0
+    },
+    "Pispisa xanim ve Sican bey (1974, animation)": {
+      "angry": 3,
+      "happy": 1,
+      "neutral": 8,
+      "sad": 2
+    },
+    "Sehrli xalat": {
+      "angry": 9,
+      "happy": 8,
+      "neutral": 8,
+      "sad": 9
+    },
+    "Soyuq gunesh": {
+      "angry": 9,
+      "happy": 16,
+      "neutral": 8,
+      "sad": 19
+    },
+    "Tesaduf": {
+      "angry": 7,
+      "happy": 2,
+      "neutral": 7,
+      "sad": 1
+    },
+    "Yuxu (2001)": {
+      "angry": 9,
+      "happy": 15,
+      "neutral": 8,
+      "sad": 18
+    }
+  },
+  "films": 13,
+  "sample_rates": {
+    "44100": 400
+  },
+  "channels": {
+    "2": 348,
+    "1": 52
+  },
+  "seconds": {
+    "count": 396.0,
+    "mean": 3.605,
+    "std": 1.729,
+    "min": 1.01,
+    "25%": 2.155,
+    "50%": 3.202,
+    "75%": 4.774,
+    "max": 7.975
+  },
+  "rms_dbfs": {
+    "count": 396.0,
+    "mean": -26.54,
+    "std": 7.73,
+    "min": -44.19,
+    "25%": -33.23,
+    "50%": -25.69,
+    "75%": -20.93,
+    "max": -9.63
+  },
+  "speech_fraction": {
+    "count": 396.0,
+    "mean": 0.854,
+    "std": 0.148,
+    "min": 0.331,
+    "25%": 0.786,
+    "50%": 0.891,
+    "75%": 0.983,
+    "max": 1.0
+  },
+  "thresholds": {
+    "max_length_error_s": 0.25,
+    "min_rms_dbfs": -45.0,
+    "max_clipped_fraction": 0.01,
+    "min_speech_fraction": 0.3,
+    "near_duplicate_envelope_corr": 0.98,
+    "same_audio_waveform_corr": 0.9
+  },
+  "existing_az_clips_compared": 45,
+  "duplicate_candidate_pairs_screened": 1
+}

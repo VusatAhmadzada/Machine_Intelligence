@@ -132,7 +132,7 @@ def write_manifest(
             writer.writerow(
                 {
                     "segment_id": f"segment_{index:05d}",
-                    "filepath": str(audio_path.resolve()),
+                    "filepath": audio_path.name,  # resolved from data/raw/<language>/source/ on any OS
                     "start_seconds": start,
                     "end_seconds": end,
                     "duration_seconds": round(end - start, 3),

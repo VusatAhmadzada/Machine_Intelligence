@@ -161,7 +161,7 @@ def main() -> None:
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=Path("data/processed/azerbaijani/qaynana_segments.csv"),
+        default=Path("data/processed/azerbaijani/azerbaijani_labels_clean.csv"),
     )
     parser.add_argument("--output", type=Path, default=Path("results/cross_language"))
     args = parser.parse_args()

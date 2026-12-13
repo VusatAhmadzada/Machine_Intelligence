@@ -1,0 +1,461 @@
+{
+  "english": {
+    "files_on_disk": 1440,
+    "clips_used": 1439,
+    "exact_duplicates_found": [
+      [
+        "03-01-03-01-02-01-07.wav",
+        "03-01-03-01-02-02-07.wav"
+      ]
+    ],
+    "duplicates_removed": [
+      "03-01-03-01-02-02-07.wav"
+    ],
+    "sample_rates": {
+      "48000": 1440
+    },
+    "channels": {
+      "1": 1435,
+      "2": 5
+    },
+    "speakers": 24,
+    "gender": {
+      "female": 12,
+      "male": 12
+    },
+    "labels": {
+      "calm": 192,
+      "sad": 192,
+      "angry": 192,
+      "fearful": 192,
+      "disgust": 192,
+      "surprised": 192,
+      "happy": 191,
+      "neutral": 96
+    },
+    "sentences": 2,
+    "duration_seconds": {
+      "min": 2.94,
+      "50%": 3.67,
+      "max": 5.27
+    },
+    "license": "CC BY-NC-SA 4.0 (Livingstone & Russo, 2018)",
+    "trimmed_audio_levels": {
+      "rms_dbfs_median": -37.088863372802734,
+      "rms_dbfs_p10_p90": [
+        -47.929630279541016,
+        -24.137191772460938
+      ],
+      "peak_median": 0.09698795527219772,
+      "clips_with_clipping_over_0.1pct": 0
+    }
+  },
+  "azerbaijani": {
+    "source_films_on_disk": {
+      "Mehelle_2003_Film.wav": {
+        "minutes": 129.9,
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "Ogey_ana_1958.wav": {
+        "minutes": 81.0,
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "Qaynana_1978_filmi.wav": {
+        "minutes": 72.1,
+        "sample_rate": 48000,
+        "channels": 2
+      }
+    },
+    "candidate_manifests": {
+      "mehelle_all_annotation_manifest.csv": {
+        "candidates": 2009,
+        "reviewed": 0,
+        "kept": 0,
+        "excluded": 0,
+        "overlapping_candidates": 0,
+        "candidates_1_to_10_s": 1168
+      },
+      "ogey_ana_all_annotation_manifest.csv": {
+        "candidates": 1178,
+        "reviewed": 0,
+        "kept": 0,
+        "excluded": 0,
+        "overlapping_candidates": 0,
+        "candidates_1_to_10_s": 776
+      },
+      "qaynana_all_annotation_manifest.csv": {
+        "candidates": 1085,
+        "reviewed": 100,
+        "kept": 48,
+        "excluded": 52,
+        "overlapping_candidates": 0,
+        "candidates_1_to_10_s": 688
+      }
+    },
+    "usable_clips": 441,
+    "labels": {
+      "neutral": 110,
+      "happy": 115,
+      "sad": 101,
+      "angry": 115
+    },
+    "films": 14,
+    "label_by_film": {
+      "film_baba_payi": {
+        "angry": 9,
+        "happy": 3,
+        "neutral": 8,
+        "sad": 4
+      },
+      "film_basabas": {
+        "angry": 9,
+        "happy": 0,
+        "neutral": 8,
+        "sad": 2
+      },
+      "film_beyin_ogurlanmasi": {
+        "angry": 9,
+        "happy": 5,
+        "neutral": 9,
+        "sad": 3
+      },
+      "film_boyuk_dayaq": {
+        "angry": 9,
+        "happy": 15,
+        "neutral": 8,
+        "sad": 9
+      },
+      "film_gelinler": {
+        "angry": 10,
+        "happy": 15,
+        "neutral": 9,
+        "sad": 18
+      },
+      "film_goz_hekimi": {
+        "angry": 1,
+        "happy": 1,
+        "neutral": 1,
+        "sad": 1
+      },
+      "film_gun_kecdi": {
+        "angry": 9,
+        "happy": 12,
+        "neutral": 8,
+        "sad": 12
+      },
+      "film_kazbek_qutusu": {
+        "angry": 7,
+        "happy": 6,
+        "neutral": 9,
+        "sad": 0
+      },
+      "film_pispisa_xanim_ve_sican_bey": {
+        "angry": 3,
+        "happy": 1,
+        "neutral": 8,
+        "sad": 2
+      },
+      "film_qaynana": {
+        "angry": 15,
+        "happy": 16,
+        "neutral": 11,
+        "sad": 3
+      },
+      "film_sehrli_xalat": {
+        "angry": 9,
+        "happy": 8,
+        "neutral": 8,
+        "sad": 9
+      },
+      "film_soyuq_gunesh": {
+        "angry": 9,
+        "happy": 16,
+        "neutral": 8,
+        "sad": 19
+      },
+      "film_tesaduf": {
+        "angry": 7,
+        "happy": 2,
+        "neutral": 7,
+        "sad": 1
+      },
+      "film_yuxu": {
+        "angry": 9,
+        "happy": 15,
+        "neutral": 8,
+        "sad": 18
+      }
+    },
+    "qaynana_speakers": {
+      "qaynana_1978__cennet_(mother_in_law)": 26,
+      "qaynana_1978__afet_(new_daughter_in_law)": 7,
+      "qaynana_1978__ilqar_(friend_of_ayaz)": 5,
+      "qaynana_1978__ayaz_(husband)": 2,
+      "qaynana_1978__eli_(nephew)": 2,
+      "qaynana_1978__sedaqet_(neighbor)": 2,
+      "qaynana_1978__sevda_(daughter_in_law)": 1
+    },
+    "ada_clips": 396,
+    "ada_validation": {
+      "exported_clips": 400,
+      "accepted": 396,
+      "excluded": 4,
+      "exclusion_reasons": {
+        "near_silent": 4
+      },
+      "accepted_by_label": {
+        "neutral": 99,
+        "happy": 99,
+        "sad": 98,
+        "angry": 100
+      },
+      "accepted_by_film": {
+        "Baba payi": {
+          "angry": 9,
+          "happy": 3,
+          "neutral": 8,
+          "sad": 4
+        },
+        "Basabas": {
+          "angry": 9,
+          "happy": 0,
+          "neutral": 8,
+          "sad": 2
+        },
+        "Beyin ogurlanmasi": {
+          "angry": 9,
+          "happy": 5,
+          "neutral": 9,
+          "sad": 3
+        },
+        "Boyuk dayaq": {
+          "angry": 9,
+          "happy": 15,
+          "neutral": 8,
+          "sad": 9
+        },
+        "Gelinler": {
+          "angry": 10,
+          "happy": 15,
+          "neutral": 9,
+          "sad": 18
+        },
+        "Goz hekimi": {
+          "angry": 1,
+          "happy": 1,
+          "neutral": 1,
+          "sad": 1
+        },
+        "Gun kecdi (1971)": {
+          "angry": 9,
+          "happy": 12,
+          "neutral": 8,
+          "sad": 12
+        },
+        "Kazbek qutusu (1958)": {
+          "angry": 7,
+          "happy": 6,
+          "neutral": 9,
+          "sad": 0
+        },
+        "Pispisa xanim ve Sican bey (1974, animation)": {
+          "angry": 3,
+          "happy": 1,
+          "neutral": 8,
+          "sad": 2
+        },
+        "Sehrli xalat": {
+          "angry": 9,
+          "happy": 8,
+          "neutral": 8,
+          "sad": 9
+        },
+        "Soyuq gunesh": {
+          "angry": 9,
+          "happy": 16,
+          "neutral": 8,
+          "sad": 19
+        },
+        "Tesaduf": {
+          "angry": 7,
+          "happy": 2,
+          "neutral": 7,
+          "sad": 1
+        },
+        "Yuxu (2001)": {
+          "angry": 9,
+          "happy": 15,
+          "neutral": 8,
+          "sad": 18
+        }
+      },
+      "films": 13,
+      "sample_rates": {
+        "44100": 400
+      },
+      "channels": {
+        "2": 348,
+        "1": 52
+      },
+      "seconds": {
+        "count": 396.0,
+        "mean": 3.605,
+        "std": 1.729,
+        "min": 1.01,
+        "25%": 2.155,
+        "50%": 3.202,
+        "75%": 4.774,
+        "max": 7.975
+      },
+      "rms_dbfs": {
+        "count": 396.0,
+        "mean": -26.54,
+        "std": 7.73,
+        "min": -44.19,
+        "25%": -33.23,
+        "50%": -25.69,
+        "75%": -20.93,
+        "max": -9.63
+      },
+      "speech_fraction": {
+        "count": 396.0,
+        "mean": 0.854,
+        "std": 0.148,
+        "min": 0.331,
+        "25%": 0.786,
+        "50%": 0.891,
+        "75%": 0.983,
+        "max": 1.0
+      },
+      "thresholds": {
+        "max_length_error_s": 0.25,
+        "min_rms_dbfs": -45.0,
+        "max_clipped_fraction": 0.01,
+        "min_speech_fraction": 0.3,
+        "near_duplicate_envelope_corr": 0.98,
+        "same_audio_waveform_corr": 0.9
+      },
+      "existing_az_clips_compared": 45,
+      "duplicate_candidate_pairs_screened": 1
+    },
+    "annotators": "Qaynana: 1 (project team); ADA clips: labels from the original ADA annotation (not re-annotated)",
+    "segment_seconds": {
+      "min": 0.51,
+      "50%": 3.09,
+      "max": 11.1
+    },
+    "overlapping_labelled_segments": [],
+    "keep_rate_of_reviewed": 0.48,
+    "keep_rate_under_1s": 0.189,
+    "keep_rate_1s_and_longer": 0.651,
+    "notes_worth_checking": [
+      {
+        "segment_id": "qaynana_all_00001",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "angry",
+        "notes": "Thunder noises and then Cennet says \"I am not like other mother-in-laws\""
+      },
+      {
+        "segment_id": "qaynana_all_00175",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet discussing about her new daughter-in-law"
+      },
+      {
+        "segment_id": "qaynana_all_00243",
+        "speaker_id_original": "Eli_(nephew)",
+        "label": "happy",
+        "notes": "Eli singing in a musical for Cennet, which is his aunt"
+      },
+      {
+        "segment_id": "qaynana_all_00378",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet in a musical section talking about her new daughter-in-law"
+      },
+      {
+        "segment_id": "qaynana_all_00617",
+        "speaker_id_original": "Sedaqet_(neighbor)",
+        "label": "sad",
+        "notes": "Sedaqet panicking and calling for Afet"
+      },
+      {
+        "segment_id": "qaynana_all_00747",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "neutral",
+        "notes": "Cennet conversing"
+      },
+      {
+        "segment_id": "qaynana_all_01081",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet missing his husband"
+      },
+      {
+        "segment_id": "qaynana_all_01085",
+        "speaker_id_original": "Ayaz_(husband)",
+        "label": "happy",
+        "notes": "Ayaz singing while playing piano in a musical scene"
+      }
+    ],
+    "permission": "Qaynana: redistribution for this project confirmed by the repository maintainer. ADA clips: reuse for this project only, with the dataset creators' permission; audio not committed (data/DATASET_RIGHTS.md). Neither is an open licence.",
+    "trimmed_audio_levels": {
+      "rms_dbfs_median": -26.600250244140625,
+      "rms_dbfs_p10_p90": [
+        -36.67356872558594,
+        -16.045656204223633
+      ],
+      "peak_median": 0.29624155163764954,
+      "clips_with_clipping_over_0.1pct": 0
+    }
+  },
+  "splits": {
+    "english_folds": {
+      "0": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "1": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "2": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "3": {
+        "speakers": 4,
+        "clips": 111,
+        "female": 56
+      },
+      "4": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "5": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      }
+    },
+    "english_speakers_in_more_than_one_fold": 0,
+    "azerbaijani_protocol": "leave-one-film-out; each film is one fold by construction, so no speaker, scene or recording appears on both sides of a split",
+    "azerbaijani_films": 14,
+    "films_in_both_ada_and_project_annotations": [],
+    "speakers_shared_between_languages": [],
+    "clips_shared_between_languages": [],
+    "shared_emotion_categories": [
+      "neutral",
+      "happy",
+      "sad",
+      "angry"
+    ],
+    "note": "The four project emotions are available in both languages. RAVDESS-only classes are excluded from comparisons that involve Azerbaijani; 3-class runs (without sad) are kept as a reference."
+  }
+}

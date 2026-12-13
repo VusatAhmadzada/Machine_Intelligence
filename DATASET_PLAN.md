@@ -23,13 +23,25 @@ Three Azerbaijani movie audio sources are included in the project repository:
 
 - `Qaynana_1978_filmi.wav` (about 72 minutes; 1,085 VAD candidates)
 - `Ogey_ana_1958.wav` (about 81 minutes; 1,178 VAD candidates)
-- `Mehelle_2003_Film.wav` (not yet processed into a candidate manifest)
+- `Mehelle_2003_Film.wav` (about 130 minutes; 2,009 VAD candidates in
+  `mehelle_all_annotation_manifest.csv`)
 
 The Qaynana annotations currently cover 100 reviewed candidates: 48 kept and
 52 excluded, from one annotator. Ogey Ana has a 50-candidate pilot sample
 available, but no saved labels yet. VAD candidates are only speech-like
 regions; they may include music or noise and need manual review. The third
 movie has not yet been segmented or labeled.
+
+In addition, 396 validated clips from 13 other Azerbaijani films, labelled
+by ADA University annotators (Mammadli et al.), are used with the creators'
+permission. They have no speaker IDs, so experiments hold out whole films.
+The audio is kept out of the repository; see
+`docs/EXTERNAL_DATASET_ADA_2023.md` and `data/DATASET_RIGHTS.md`.
+
+Six annotation batches of 100 unreviewed 1-10 s candidates, mixed from all
+three films, are in `data/processed/azerbaijani/annotation_batches/`. The
+target is about 80 agreed clips per emotion from at least 12 speakers; see
+`docs/REPORT.md`, section 8.
 
 These are acted movie performances, so results do not establish performance
 on natural customer-service conversations or escalation. See

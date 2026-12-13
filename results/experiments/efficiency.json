@@ -1,0 +1,93 @@
+{
+  "protocol": "single-clip CPU inference on 50 RAVDESS clips, 1 process, torch threads as configured. Clips are silence-trimmed, so the mean clip length is reported. Memory = resident memory of a fresh process after loading the model, and the highest value while classifying the 50 clips, both minus the same process before loading (after librosa/PyTorch are imported and warmed up).",
+  "cpu": "x86_64",
+  "cpu_count": 2,
+  "models": {
+    "english4_logreg": {
+      "model_file_kb": 8.7,
+      "parameters": 724,
+      "feature_ms_median": 15.52,
+      "model_ms_median": 0.32,
+      "total_ms_median": 15.88,
+      "total_ms_p95": 24.68,
+      "real_time_factor": 0.0082,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 14.5,
+      "memory_peak_during_inference_mb": 22.4,
+      "train_seconds_full_data": 0.1700874849993852,
+      "n_train_clips": 671
+    },
+    "english4_svm": {
+      "model_file_kb": 886.4,
+      "parameters": 110355,
+      "feature_ms_median": 16.18,
+      "model_ms_median": 1.05,
+      "total_ms_median": 17.21,
+      "total_ms_p95": 26.43,
+      "real_time_factor": 0.0089,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 15.9,
+      "memory_peak_during_inference_mb": 24.0,
+      "train_seconds_full_data": 0.8240081549993192,
+      "n_train_clips": 671
+    },
+    "english4_random_forest": {
+      "model_file_kb": 7464.3,
+      "parameters": 55198,
+      "feature_ms_median": 16.94,
+      "model_ms_median": 42.79,
+      "total_ms_median": 60.71,
+      "total_ms_p95": 70.62,
+      "real_time_factor": 0.0313,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 36.6,
+      "memory_peak_during_inference_mb": 44.6,
+      "train_seconds_full_data": 12.267486110000391,
+      "n_train_clips": 671
+    },
+    "bilingual4_svm": {
+      "model_file_kb": 1550.8,
+      "parameters": 193803,
+      "feature_ms_median": 14.68,
+      "model_ms_median": 1.04,
+      "total_ms_median": 15.75,
+      "total_ms_p95": 23.41,
+      "real_time_factor": 0.0081,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 16.6,
+      "memory_peak_during_inference_mb": 24.6,
+      "train_seconds_full_data": 2.117023825000615,
+      "n_train_clips": 1112
+    },
+    "english4_cnn": {
+      "model_file_kb": 251.7,
+      "parameters": 60916,
+      "feature_ms_median": 1.57,
+      "model_ms_median": 2.5,
+      "total_ms_median": 4.06,
+      "total_ms_p95": 5.72,
+      "real_time_factor": 0.0021,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 22.4,
+      "memory_peak_during_inference_mb": 46.6,
+      "train_seconds_full_data": 44.73203463199934,
+      "n_train_clips": 671
+    },
+    "bilingual4_cnn": {
+      "model_file_kb": 251.8,
+      "parameters": 60916,
+      "feature_ms_median": 1.55,
+      "model_ms_median": 2.51,
+      "total_ms_median": 4.03,
+      "total_ms_p95": 5.43,
+      "real_time_factor": 0.0021,
+      "mean_clip_seconds": 1.94,
+      "memory_after_load_mb": 22.4,
+      "memory_peak_during_inference_mb": 46.6,
+      "train_seconds_full_data": 125.34977814899958,
+      "n_train_clips": 1112
+    }
+  },
+  "generated": "2026-12-14 01:12:16",
+  "platform": "Linux x86_64, Python 3.13.18"
+}
