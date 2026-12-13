@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 import librosa
 import numpy as np
@@ -25,7 +26,12 @@ RAVDESS8_LABELS = ["neutral", "calm", "happy", "sad", "angry", "fearful", "disgu
 # Only the first copy is kept so the clip is not counted twice.
 RAVDESS_DUPLICATES = {"03-01-03-01-02-02-07.wav"}
 
+# Public manifest: the project's own annotations only (in the repository).
 DEFAULT_AZ_MANIFEST = PROJECT_ROOT / "data/processed/azerbaijani/azerbaijani_labels_clean.csv"
+# Local manifest with the ADA film clips added. Their labels are not published,
+# so this file is git-ignored and created by prepare_azerbaijani.py after
+# import_ada_clips.py has been run.
+FULL_AZ_MANIFEST = PROJECT_ROOT / "data/processed/azerbaijani/azerbaijani_labels_clean_with_ada.csv"
 DEFAULT_RAVDESS_DIR = PROJECT_ROOT / "data/raw/ravdess"
 
 
@@ -51,7 +57,28 @@ def load_english(root: Path = DEFAULT_RAVDESS_DIR, labels: list[str] | None = No
     return frame.reset_index(drop=True)
 
 
-def load_azerbaijani(manifest: Path = DEFAULT_AZ_MANIFEST, labels: list[str] | None = None) -> pd.DataFrame:
+def film_group(title: str) -> str:
+    text = re.sub(r"\(.*?\)", "", str(title).lower())
+    return "film_" + re.sub(r"[^a-z0-9]+", "_", text).strip("_")
+
+
+def load_azerbaijani(manifest: Path | None = None, labels: list[str] | None = None,
+                     include_ada: bool = True) -> pd.DataFrame:
+    """Load the clean Azerbaijani manifest.
+
+    By default this is the local manifest that includes the ADA film clips
+    (``speaker_id`` starting with ``film_``). Neither their labels nor their
+    audio are in the repository; see docs/EXTERNAL_DATASET_ADA_2023.md.
+    ``include_ada=False`` loads the project's own annotations only.
+    """
+    if manifest is None:
+        if include_ada and not FULL_AZ_MANIFEST.exists():
+            raise FileNotFoundError(
+                f"{FULL_AZ_MANIFEST.name} not found. The ADA clips and labels are not published: run "
+                "`python src/import_ada_clips.py ...` and `python src/prepare_azerbaijani.py` with the team's "
+                "private files (docs/EXTERNAL_DATASET_ADA_2023.md), or call load_azerbaijani(include_ada=False)."
+            )
+        manifest = FULL_AZ_MANIFEST if include_ada else DEFAULT_AZ_MANIFEST
     manifest = Path(manifest)
     if not manifest.exists():
         raise FileNotFoundError(
@@ -63,6 +90,21 @@ def load_azerbaijani(manifest: Path = DEFAULT_AZ_MANIFEST, labels: list[str] | N
     )
     frame["language"] = "azerbaijani"
     frame["clip_id"] = "az_" + frame["segment_id"].astype(str)
+    # Evaluation group = film. The ADA clips have no speaker IDs and actors can
+    # appear in several scenes, so the whole film is held out together; the
+    # Qaynana clips (which do have speaker IDs) are grouped the same way.
+    frame["group_id"] = frame["source_title"].map(film_group)
+    is_ada = frame["speaker_id"].astype(str).str.startswith("film_")
+    if not include_ada:
+        frame = frame[~is_ada]
+    else:
+        missing = [p for p in frame.loc[is_ada, "filepath"] if not Path(p).exists()]
+        if missing:
+            raise FileNotFoundError(
+                f"{len(missing)} ADA clip files are missing (e.g. {missing[0]}). The ADA audio is not "
+                "redistributed: put the clips in data/raw/azerbaijani/ada_clips/ (docs/EXTERNAL_DATASET_ADA_2023.md) "
+                "or call load_azerbaijani(include_ada=False)."
+            )
     if labels is not None:
         frame = frame[frame["label"].isin(labels)]
     return frame.reset_index(drop=True)

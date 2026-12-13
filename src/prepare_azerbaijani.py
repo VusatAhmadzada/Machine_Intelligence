@@ -17,6 +17,7 @@ import argparse
 from pathlib import Path
 import re
 
+import numpy as np
 import pandas as pd
 
 
@@ -26,6 +27,8 @@ DEFAULT_INPUTS = [
     Path("data/processed/azerbaijani/ogey_ana_all_annotation_manifest.csv"),
 ]
 DEFAULT_OUTPUT = Path("data/processed/azerbaijani/azerbaijani_labels_clean.csv")
+# rows from imported external datasets go only into this local (git-ignored) file
+FULL_OUTPUT = Path("data/processed/azerbaijani/azerbaijani_labels_clean_with_ada.csv")
 # agreed labels written by annotation_agreement.py are picked up automatically
 ADJUDICATED = Path("data/processed/azerbaijani/annotations")
 # external datasets converted by import_label_studio.py (only with permission)
@@ -55,8 +58,15 @@ def clean_annotations(frames: list[pd.DataFrame]) -> tuple[pd.DataFrame, dict]:
     data = pd.concat(frames, ignore_index=True)
     # a segment reviewed in a later file replaces its unreviewed copy
     data["_reviewed"] = data["review_status"].astype("string").fillna("").str.strip().ne("")
-    data = (data.sort_values("_reviewed").drop_duplicates(["source_title", "start_seconds", "end_seconds"], keep="last")
-            .drop(columns="_reviewed"))
+    # segments cut from a long recording are identified by their time range;
+    # pre-cut clip files (no time range) by their own segment ID
+    data["_key"] = np.where(
+        data["start_seconds"].isna(),
+        "clip|" + data["segment_id"].astype(str),
+        data["source_title"].astype(str) + "|" + data["start_seconds"].astype(str) + "|" + data["end_seconds"].astype(str),
+    )
+    data = (data.sort_values("_reviewed", kind="stable").drop_duplicates("_key", keep="last")
+            .drop(columns=["_reviewed", "_key"]))
     if data.empty:
         raise ValueError("No annotation rows found")
     status = data["review_status"].astype("string").str.strip().str.lower()
@@ -122,7 +132,11 @@ def main() -> None:
     if overlaps:
         raise ValueError(f"Overlapping labelled segments: {overlaps[:5]}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    clean.to_csv(args.output, index=False, encoding="utf-8")
+    external = clean["speaker_id"].astype(str).str.startswith("film_")
+    clean.loc[~external].to_csv(args.output, index=False, encoding="utf-8")
+    if external.any():
+        clean.to_csv(FULL_OUTPUT, index=False, encoding="utf-8")
+        print(f"Wrote {FULL_OUTPUT} ({int(external.sum())} imported clips; local only, not published)")
     for key, value in summary.items():
         print(f"{key}: {value}")
     print(f"Wrote {args.output}")

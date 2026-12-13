@@ -5,9 +5,12 @@ Experiments (each writes one JSON file in results/experiments/):
   within_english      6-fold speaker-independent CV on RAVDESS (4 shared
                       classes; 3-class and 8-class runs for reference),
                       feature sets x models, plus the log-Mel CNN.
-  within_azerbaijani  leave-one-speaker-out CV on the film clips (3 classes).
-  cross_language      train on one language, test on all clips of the other.
-  combined            train on both languages, test on held-out speakers of each.
+  within_azerbaijani  leave-one-film-out CV on the Azerbaijani film clips
+                      (4 classes; 3-class run for reference).
+  cross_language      train on one language, test on all clips of the other
+                      (4 classes and the 3-class reference).
+  combined            train on both languages, test on held-out English actors
+                      or held-out Azerbaijani films (4 classes).
   noise               English models from within_english tested with white
                       noise and real film background noise at 20/10/5/0 dB SNR.
   efficiency          training time, CPU latency, memory and size of final models.
@@ -96,16 +99,21 @@ class Corpus:
 
     @property
     def speakers(self) -> np.ndarray:
-        return self.frame["speaker_id"].astype(str).to_numpy()
+        """Evaluation groups: actors for English, films for Azerbaijani."""
+        column = "group_id" if "group_id" in self.frame else "speaker_id"
+        return self.frame[column].astype(str).to_numpy()
 
 
 def describe(corpus: Corpus, idx: np.ndarray) -> dict:
     f = corpus.frame.iloc[idx]
-    return {
+    out = {
         "clips": int(len(f)),
         "speakers": int(f["speaker_id"].nunique()),
         "by_label": f["label"].value_counts().to_dict(),
     }
+    if "group_id" in f:
+        out["films"] = int(f["group_id"].nunique())
+    return out
 
 
 def corpus_standardise(x: np.ndarray) -> np.ndarray:
@@ -240,86 +248,86 @@ def within_english(en: Corpus, pretrained_x: np.ndarray | None) -> tuple[dict, d
 
 def within_azerbaijani(az: Corpus, pretrained_x: np.ndarray | None) -> dict:
     print("[within_azerbaijani]")
-    idx = az.subset(SHARED_LABELS)
-    frame = az.frame.iloc[idx]
-    y, spk = az.y[idx], az.speakers[idx]
-    speakers = sorted(np.unique(spk))
-    folds = np.array([speakers.index(s) for s in spk])
     results = {
-        "protocol": "leave-one-speaker-out CV; hyperparameters fixed in advance (too few speakers to tune); "
-                    "CNN trained for a fixed 30 epochs. 'sad' excluded: 3 clips from 2 speakers.",
-        "data": describe(az, idx),
-        "labels": SHARED_LABELS,
-        "clips_per_speaker": frame["speaker_id"].value_counts().to_dict(),
-        "runs": {},
+        "protocol": "leave-one-film-out CV (every clip of the test film is held out; the ADA clips have no speaker "
+                    "IDs, so a film is the smallest group that guarantees no test speaker is seen in training). "
+                    "Hyperparameters chosen by 3-fold film-grouped CV inside each training fold; CNN epochs chosen "
+                    "by early stopping on held-out training films. Confidence intervals resample films.",
     }
-    for fs in FEATURE_SETS:
-        x = az.features(fs)[idx]
-        for model in CLASSICAL_MODELS:
-            if model == "majority" and fs != "mfcc_prosody":
-                continue
-            pred, info = classical_cv(x, y, spk, folds, SHARED_LABELS, model, tune=False)
-            results["runs"][f"{model}|{fs}"] = summarise(y, pred, spk, SHARED_LABELS, info)
-            print(f"  {model:13s} {fs:12s} macro-F1 {results['runs'][f'{model}|{fs}']['macro_f1']:.3f}")
-    if pretrained_x is not None:
-        pred, info = classical_cv(pretrained_x[idx], y, spk, folds, SHARED_LABELS, "logreg", tune=False)
-        results["runs"]["logreg|pretrained"] = summarise(y, pred, spk, SHARED_LABELS, info)
-    specs = [az.mels()[i] for i in idx]
-    pred, info, _ = cnn_cv(specs, y, spk, folds, SHARED_LABELS, early_stop=False)
-    results["runs"]["cnn|log_mel"] = summarise(y, pred, spk, SHARED_LABELS, info)
-    print(f"  cnn           log_mel      macro-F1 {results['runs']['cnn|log_mel']['macro_f1']:.3f}")
+    for task, labels in [("4class", ENGLISH4_LABELS), ("3class", SHARED_LABELS)]:
+        idx = az.subset(labels)
+        frame = az.frame.iloc[idx]
+        y, grp = az.y[idx], az.speakers[idx]
+        films = sorted(np.unique(grp))
+        folds = np.array([films.index(g) for g in grp])
+        block = {"data": describe(az, idx), "labels": labels,
+                 "clips_per_film": frame["group_id"].value_counts().to_dict(), "runs": {}}
+        feature_sets = FEATURE_SETS if task == "4class" else ["mfcc_prosody"]
+        for fs in feature_sets:
+            x = az.features(fs)[idx]
+            for model in CLASSICAL_MODELS:
+                if model == "majority" and fs != "mfcc_prosody":
+                    continue
+                pred, info = classical_cv(x, y, grp, folds, labels, model, tune=True)
+                block["runs"][f"{model}|{fs}"] = summarise(y, pred, grp, labels, info)
+                print(f"  {task} {model:13s} {fs:12s} macro-F1 {block['runs'][f'{model}|{fs}']['macro_f1']:.3f}")
+        if pretrained_x is not None:
+            pred, info = classical_cv(pretrained_x[idx], y, grp, folds, labels, "logreg", tune=True)
+            block["runs"]["logreg|pretrained"] = summarise(y, pred, grp, labels, info)
+        specs = [az.mels()[i] for i in idx]
+        pred, info, _ = cnn_cv(specs, y, grp, folds, labels, early_stop=True)
+        block["runs"]["cnn|log_mel"] = summarise(y, pred, grp, labels, info)
+        print(f"  {task} cnn           log_mel      macro-F1 {block['runs']['cnn|log_mel']['macro_f1']:.3f}")
+        results[task] = block
     save("within_azerbaijani", results)
     return results
 
 
 def cross_language(en: Corpus, az: Corpus) -> dict:
     print("[cross_language]")
-    labels = SHARED_LABELS
-    ie, ia = en.subset(labels), az.subset(labels)
     results = {
         "protocol": "train on every clip of the source language, test on every clip of the target language "
-                    "(speakers are disjoint by construction). English-trained models are tuned with grouped CV on "
-                    "English only; Azerbaijani-trained models use fixed hyperparameters. 'corpus_norm' standardises "
-                    "each corpus's features with its own mean and variance (no target labels used).",
-        "labels": labels,
-        "english": describe(en, ie),
-        "azerbaijani": describe(az, ia),
-        "runs": {},
+                    "(speakers are disjoint by construction). Hyperparameters tuned with grouped CV on the source "
+                    "language only (actors for English, films for Azerbaijani). 'corpus_norm' standardises each "
+                    "corpus's features with its own mean and variance (no target labels used).",
     }
-    for source, target, src_idx, tgt_idx in [(en, az, ie, ia), (az, en, ia, ie)]:
-        direction = f"{source.name}_to_{target.name}"
-        ys, yt = source.y[src_idx], target.y[tgt_idx]
-        spk_s, spk_t = source.speakers[src_idx], target.speakers[tgt_idx]
-        tune = source.name == "en"
-        for norm in ["none", "corpus_norm"]:
-            xs_all, xt_all = source.features("mfcc_prosody"), target.features("mfcc_prosody")
-            xs, xt = xs_all[src_idx], xt_all[tgt_idx]
-            if norm == "corpus_norm":
-                xs, xt = corpus_standardise(xs), corpus_standardise(xt)
-            for model in CLASSICAL_MODELS:
-                fitted, params, secs = fit_classical(model, xs, ys, spk_s, tune=tune, seed=SEED)
-                pred = fitted.predict(xt)
-                key = f"{direction}|{model}|mfcc_prosody|{norm}"
-                results["runs"][key] = summarise(yt, pred, spk_t, labels, {"chosen_params": params})
-                print(f"  {key:50s} macro-F1 {results['runs'][key]['macro_f1']:.3f}")
-        specs_s = [source.mels()[i] for i in src_idx]
-        specs_t = [target.mels()[i] for i in tgt_idx]
-        model = cnn_fit(specs_s, ys, spk_s, labels, early_stop=tune)
-        pred = model.predict(specs_t)
-        key = f"{direction}|cnn|log_mel|none"
-        results["runs"][key] = summarise(yt, pred, spk_t, labels, {"epochs_run": model.epochs_run_})
-        print(f"  {key:50s} macro-F1 {results['runs'][key]['macro_f1']:.3f}")
+    for task, labels in [("4class", ENGLISH4_LABELS), ("3class", SHARED_LABELS)]:
+        ie, ia = en.subset(labels), az.subset(labels)
+        block = {"labels": labels, "english": describe(en, ie), "azerbaijani": describe(az, ia), "runs": {}}
+        for source, target, src_idx, tgt_idx in [(en, az, ie, ia), (az, en, ia, ie)]:
+            direction = f"{source.name}_to_{target.name}"
+            ys, yt = source.y[src_idx], target.y[tgt_idx]
+            spk_s, spk_t = source.speakers[src_idx], target.speakers[tgt_idx]
+            for norm in ["none", "corpus_norm"]:
+                xs = source.features("mfcc_prosody")[src_idx]
+                xt = target.features("mfcc_prosody")[tgt_idx]
+                if norm == "corpus_norm":
+                    xs, xt = corpus_standardise(xs), corpus_standardise(xt)
+                for model in CLASSICAL_MODELS:
+                    fitted, params, secs = fit_classical(model, xs, ys, spk_s, tune=True, seed=SEED)
+                    pred = fitted.predict(xt)
+                    key = f"{direction}|{model}|mfcc_prosody|{norm}"
+                    block["runs"][key] = summarise(yt, pred, spk_t, labels, {"chosen_params": params})
+                    print(f"  {task} {key:50s} macro-F1 {block['runs'][key]['macro_f1']:.3f}")
+            specs_s = [source.mels()[i] for i in src_idx]
+            specs_t = [target.mels()[i] for i in tgt_idx]
+            model = cnn_fit(specs_s, ys, spk_s, labels, early_stop=True)
+            pred = model.predict(specs_t)
+            key = f"{direction}|cnn|log_mel|none"
+            block["runs"][key] = summarise(yt, pred, spk_t, labels, {"epochs_run": model.epochs_run_})
+            print(f"  {task} {key:50s} macro-F1 {block['runs'][key]['macro_f1']:.3f}")
+        results[task] = block
     save("cross_language", results)
     return results
 
 
 def combined(en: Corpus, az: Corpus) -> dict:
     print("[combined]")
-    labels = SHARED_LABELS
+    labels = ENGLISH4_LABELS
     ie, ia = en.subset(labels), az.subset(labels)
     results = {
-        "protocol": "Azerbaijani test: leave-one-Azerbaijani-speaker-out; training = all English clips + the other "
-                    "Azerbaijani speakers. English test: same 6 actor folds as within_english; training = other "
+        "protocol": "4 classes. Azerbaijani test: leave-one-film-out; training = all English clips + the other "
+                    "Azerbaijani films. English test: same 6 actor folds as within_english; training = other "
                     "English folds + all Azerbaijani clips. Hyperparameters fixed (middle of grid) so the only "
                     "change versus single-language training is the added data.",
         "labels": labels,
@@ -365,7 +373,7 @@ def combined(en: Corpus, az: Corpus) -> dict:
                     key = f"test_{test}|{model}|mfcc_prosody|single_language_fixed_params"
                     results["runs"][key] = summarise(y_, pred, s_, labels)
 
-    # CNN trained on English + other Azerbaijani speakers, tested on held-out Azerbaijani speaker
+    # CNN trained on English + other Azerbaijani films, tested on the held-out film
     specs_e = [en.mels()[i] for i in ie]
     specs_a = [az.mels()[i] for i in ia]
     pred = np.empty(len(ya), dtype=object)
@@ -467,17 +475,18 @@ def train_final_models(en: Corpus, az: Corpus) -> dict:
     saved = {}
     ie4 = en.subset(ENGLISH4_LABELS)
     x4, y4, s4 = en.features("mfcc_prosody")[ie4], en.y[ie4], en.speakers[ie4]
-    ie3, ia3 = en.subset(SHARED_LABELS), az.subset(SHARED_LABELS)
-    x3 = np.vstack([en.features("mfcc_prosody")[ie3], az.features("mfcc_prosody")[ia3]])
-    y3 = np.concatenate([en.y[ie3], az.y[ia3]])
-    s3 = np.concatenate([en.speakers[ie3], az.speakers[ia3]])
+    ia4 = az.subset(ENGLISH4_LABELS)
+    xb = np.vstack([x4, az.features("mfcc_prosody")[ia4]])
+    yb = np.concatenate([y4, az.y[ia4]])
+    sb = np.concatenate([s4, az.speakers[ia4]])
     specs4 = [en.mels()[i] for i in ie4]
-    specs3 = [en.mels()[i] for i in ie3] + [az.mels()[i] for i in ia3]
+    specsb = specs4 + [az.mels()[i] for i in ia4]
+    bilingual = "English (RAVDESS) + Azerbaijani (Qaynana + ADA film clips)"
     plan = [
         ("english4_logreg", "logreg", x4, y4, s4, ENGLISH4_LABELS, "English (RAVDESS)"),
         ("english4_svm", "svm", x4, y4, s4, ENGLISH4_LABELS, "English (RAVDESS)"),
         ("english4_random_forest", "random_forest", x4, y4, s4, ENGLISH4_LABELS, "English (RAVDESS)"),
-        ("bilingual3_svm", "svm", x3, y3, s3, SHARED_LABELS, "English (RAVDESS) + Azerbaijani (Qaynana)"),
+        ("bilingual4_svm", "svm", xb, yb, sb, ENGLISH4_LABELS, bilingual),
     ]
     for name, model, x, y, s, labels, data in plan:
         fitted, params, secs = fit_classical(model, x, y, s, tune=True, seed=SEED)
@@ -489,7 +498,7 @@ def train_final_models(en: Corpus, az: Corpus) -> dict:
         print(f"  {name}: {secs:.1f}s, params {params}")
     for name, specs, y, s, labels, data in [
         ("english4_cnn", specs4, y4, s4, ENGLISH4_LABELS, "English (RAVDESS)"),
-        ("bilingual3_cnn", specs3, y3, s3, SHARED_LABELS, "English (RAVDESS) + Azerbaijani (Qaynana)"),
+        ("bilingual4_cnn", specsb, yb, sb, ENGLISH4_LABELS, bilingual),
     ]:
         model = cnn_fit(specs, y, s, labels, early_stop=True)
         path = MODELS_DIR / f"{name}.joblib"
@@ -561,7 +570,7 @@ def main() -> None:
     en = Corpus("en", load_english())
     az = Corpus("az", load_azerbaijani())
     print(f"English: {len(en.frame)} clips, {en.frame.speaker_id.nunique()} speakers; "
-          f"Azerbaijani: {len(az.frame)} clips, {az.frame.speaker_id.nunique()} speakers")
+          f"Azerbaijani: {len(az.frame)} clips, {az.frame.group_id.nunique()} films")
     pre = pretrained_features(args.pretrained, [en, az]) if args.pretrained else {}
 
     fold_models = None

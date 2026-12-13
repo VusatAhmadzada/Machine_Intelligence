@@ -71,7 +71,7 @@ if not models:
 
 with st.sidebar:
     st.header("Model")
-    default = "bilingual3_svm" if "bilingual3_svm" in models else models[0]
+    default = "bilingual4_svm" if "bilingual4_svm" in models else models[0]
     main_model = st.selectbox("Main model", models, index=models.index(default),
                               format_func=lambda n: n.replace("_", " "))
     st.caption(MODEL_DESCRIPTIONS.get(main_model, ""))
@@ -86,8 +86,8 @@ with st.sidebar:
     st.header("About the models")
     st.markdown(
         "- **english4** models: neutral, happy, sad, angry; trained on 24 RAVDESS actors.\n"
-        "- **bilingual3** models: neutral, happy, angry; trained on RAVDESS + 42 Azerbaijani clips. "
-        "Use these for Azerbaijani audio.\n"
+        "- **bilingual4** models: neutral, happy, sad, angry; trained on RAVDESS + 441 Azerbaijani film "
+        "clips from 14 films. Use these for Azerbaijani audio.\n"
         "- Escalation detection is **not** included: there are no conversation-level labels to validate it."
     )
 

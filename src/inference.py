@@ -19,8 +19,8 @@ MODEL_DESCRIPTIONS = {
     "english4_logreg": "Logistic regression on MFCC + prosody, 4 emotions, English (RAVDESS)",
     "english4_random_forest": "Random forest on MFCC + prosody, 4 emotions, English (RAVDESS)",
     "english4_cnn": "CNN on log-Mel spectrograms, 4 emotions, English (RAVDESS)",
-    "bilingual3_svm": "SVM on MFCC + prosody, 3 emotions, English + Azerbaijani training data",
-    "bilingual3_cnn": "CNN on log-Mel spectrograms, 3 emotions, English + Azerbaijani training data",
+    "bilingual4_svm": "SVM on MFCC + prosody, 4 emotions, English + Azerbaijani training data",
+    "bilingual4_cnn": "CNN on log-Mel spectrograms, 4 emotions, English + Azerbaijani training data",
 }
 
 

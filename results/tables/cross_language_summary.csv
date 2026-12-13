@@ -1,5 +1,0 @@
-model,EN->EN,AZ->AZ,EN->AZ,EN->AZ (corpus norm),AZ->EN,AZ->EN (corpus norm),EN+AZ->AZ,EN+AZ->AZ (corpus norm),EN+AZ->EN
-Logistic regression,0.739,0.446,0.494,0.446,0.425,0.51,0.492,0.466,0.742
-SVM (RBF),0.737,0.285,0.322,0.458,0.416,0.5,0.475,0.316,0.74
-Random forest,0.738,0.422,0.23,0.493,0.432,0.52,0.506,0.472,0.737
-CNN (log-Mel),0.674,0.463,0.271,,0.394,,0.296,,

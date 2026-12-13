@@ -104,21 +104,26 @@ def azerbaijani_report() -> dict:
     flagged = clean[clean["notes"].astype(str).str.lower().str.contains("|".join(FLAG_WORDS))]
     waves = np.load(RESULTS / "cache/waves_az.npz") if (RESULTS / "cache/waves_az.npz").exists() else None
     report = {
-        "films": films,
+        "source_films_on_disk": films,
         "candidate_manifests": manifests,
         "usable_clips": int(len(clean)),
         "labels": clean["label"].value_counts().reindex(AZ_LABELS, fill_value=0).to_dict(),
-        "speakers": clean["speaker_id"].value_counts().to_dict(),
-        "label_by_speaker": clean.groupby(["speaker_id", "label"]).size().unstack(fill_value=0).to_dict(orient="index"),
-        "annotators": 1,
+        "films": clean["group_id"].nunique(),
+        "label_by_film": clean.groupby(["group_id", "label"]).size().unstack(fill_value=0).to_dict(orient="index"),
+        "qaynana_speakers": clean.loc[~clean["speaker_id"].str.startswith("film_"), "speaker_id"].value_counts().to_dict(),
+        "ada_clips": int(clean["speaker_id"].str.startswith("film_").sum()),
+        "ada_validation": json.loads((RESULTS / "ada_validation.json").read_text())
+        if (RESULTS / "ada_validation.json").exists() else None,
+        "annotators": "Qaynana: 1 (project team); ADA clips: labels from the original ADA annotation (not re-annotated)",
         "segment_seconds": {k: round(float(v), 2) for k, v in clean["duration_seconds"].describe()[["min", "50%", "max"]].items()},
         "overlapping_labelled_segments": find_overlaps(clean),
         "keep_rate_of_reviewed": round(float(keep.mean()), 3),
         "keep_rate_under_1s": round(float(keep[short].mean()), 3) if short.any() else None,
         "keep_rate_1s_and_longer": round(float(keep[~short].mean()), 3),
         "notes_worth_checking": flagged[["segment_id", "speaker_id_original", "label", "notes"]].to_dict(orient="records"),
-        "permission": "Redistribution for this project confirmed by the repository maintainer (data/DATASET_RIGHTS.md); "
-                      "not an open licence.",
+        "permission": "Qaynana: redistribution for this project confirmed by the repository maintainer. ADA clips: "
+                      "reuse for this project only, with the dataset creators' permission; audio not committed "
+                      "(data/DATASET_RIGHTS.md). Neither is an open licence.",
     }
     if waves is not None:
         report["trimmed_audio_levels"] = level_stats([waves[c] for c in clean["clip_id"]])
@@ -130,19 +135,24 @@ def split_checks() -> dict:
     folds = speaker_folds(en, 6)
     per_fold = pd.DataFrame({"fold": folds, "speaker": en["speaker_id"], "gender": en["gender"]})
     leaks = int((per_fold.groupby("speaker")["fold"].nunique() > 1).sum())
-    az = load_azerbaijani(labels=SHARED_LABELS)
+    az = load_azerbaijani(labels=ENGLISH4_LABELS)
     shared_speakers = set(en["speaker_id"]) & set(az["speaker_id"])
     shared_clips = set(en["clip_id"]) & set(az["clip_id"])
+    ada = az[az["speaker_id"].str.startswith("film_")]
+    other = az[~az["speaker_id"].str.startswith("film_")]
     return {
         "english_folds": per_fold.groupby("fold").agg(speakers=("speaker", "nunique"), clips=("speaker", "size"),
                                                       female=("gender", lambda g: int((g == "female").sum()))).to_dict(orient="index"),
         "english_speakers_in_more_than_one_fold": leaks,
-        "azerbaijani_protocol": "leave-one-speaker-out; each speaker is one fold by construction",
+        "azerbaijani_protocol": "leave-one-film-out; each film is one fold by construction, so no speaker, scene "
+                                "or recording appears on both sides of a split",
+        "azerbaijani_films": int(az["group_id"].nunique()),
+        "films_in_both_ada_and_project_annotations": sorted(set(ada["group_id"]) & set(other["group_id"])),
         "speakers_shared_between_languages": sorted(shared_speakers),
         "clips_shared_between_languages": sorted(shared_clips),
-        "shared_emotion_categories": SHARED_LABELS,
-        "note": "'sad' (3 Azerbaijani clips, 2 speakers) and the RAVDESS-only classes are excluded from "
-                "comparisons that involve Azerbaijani.",
+        "shared_emotion_categories": ENGLISH4_LABELS,
+        "note": "The four project emotions are available in both languages. RAVDESS-only classes are excluded "
+                "from comparisons that involve Azerbaijani; 3-class runs (without sad) are kept as a reference.",
     }
 
 
@@ -158,26 +168,33 @@ def to_markdown(report: dict) -> str:
     if "trimmed_audio_levels" in en:
         lines.append(f"- Levels after silence trimming: {en['trimmed_audio_levels']}")
     lines += ["", "## Azerbaijani (film audio)", ""]
-    for film, info in az["films"].items():
+    for film, info in az["source_films_on_disk"].items():
         lines.append(f"- {film}: {info['minutes']} min, {info['sample_rate']} Hz, {info['channels']} channels")
     for name, info in az["candidate_manifests"].items():
         lines.append(f"- {name}: {info}")
     lines += [f"- Usable labelled clips: {az['usable_clips']} — {az['labels']}",
-              f"- Speakers: {az['speakers']}",
-              f"- Annotators: {az['annotators']} (single-annotator labels)",
+              f"- Films: {az['films']}; clips per film and label: {az['label_by_film']}",
+              f"- ADA film clips: {az['ada_clips']} (no speaker IDs); Qaynana speakers: {az['qaynana_speakers']}",
+              f"- Annotators: {az['annotators']}",
               f"- Segment length (s): {az['segment_seconds']}",
               f"- Overlapping labelled segments: {az['overlapping_labelled_segments'] or 'none'}",
               f"- Keep rate of reviewed candidates: {az['keep_rate_of_reviewed']} "
               f"(under 1 s: {az['keep_rate_under_1s']}, 1 s or longer: {az['keep_rate_1s_and_longer']})"]
     if "trimmed_audio_levels" in az:
         lines.append(f"- Levels after silence trimming: {az['trimmed_audio_levels']}")
+    if az.get("ada_validation"):
+        v = az["ada_validation"]
+        lines += [f"- ADA clip checks: {v['exported_clips']} exported, {v['accepted']} accepted, {v['excluded']} excluded "
+                  f"({v['exclusion_reasons']}); per-clip results in results/tables/ada_clip_checks.csv (local only, not published)"]
     lines += ["", "Annotator notes worth a second listen (labels unchanged):", ""]
     for row in az["notes_worth_checking"]:
         lines.append(f"- {row['segment_id']} · {row['speaker_id_original']} · {row['label']} · {row['notes']}")
     lines += ["", "## Splits and leakage", "",
               f"- English: 6 folds, speakers in more than one fold: {sp['english_speakers_in_more_than_one_fold']}",
               f"- English fold sizes: {sp['english_folds']}",
-              f"- Azerbaijani: {sp['azerbaijani_protocol']}",
+              f"- Azerbaijani: {sp['azerbaijani_protocol']} ({sp['azerbaijani_films']} films)",
+              f"- Films in both the ADA clips and the project's own annotations: "
+              f"{sp['films_in_both_ada_and_project_annotations'] or 'none'}",
               f"- Speakers shared between languages: {sp['speakers_shared_between_languages'] or 'none'}",
               f"- Shared emotion categories: {sp['shared_emotion_categories']}. {sp['note']}"]
     return "\n".join(lines) + "\n"

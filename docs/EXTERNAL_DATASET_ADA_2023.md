@@ -1,7 +1,14 @@
 # Earlier ADA University Azerbaijani speech-emotion dataset
 
-Status: **identified, not obtained.** No audio or labels from this dataset are
-in this repository or used in any result.
+Status: **subset obtained and used.** The team later recovered the original
+Label Studio exports (`all_data.csv`, `chunks_with_labels.csv`) and a copy of
+the pre-cut `ALL_VOICES` clips, and confirmed reuse permission with the
+creators for reuse, not publication. The per-clip labels and audio
+therefore stay out of the public repository and are shared within the team.
+400 clips were selected (100 per emotion). After validation, 396
+are used in the experiments. The audio is not in the repository. See
+"How the subset was obtained" at the end. The sections before it describe
+what the five notebooks alone contained.
 
 ## What the five notebooks show
 
@@ -64,27 +71,54 @@ are **not** useful here. The features include augmented copies, and our
 experiments need the audio to compute their own features with speaker- or
 film-independent splits.
 
-## How to add the data once permission is given
+## How the subset was obtained
+
+1. **Exports checked.** `chunks_with_labels.csv` (7,377 rows) matches the
+   segment order of `all_data.csv` exactly. `Voice` is the task row and
+   `Subindex` the segment index, so every pre-cut file
+   `newSong<row>_<segment>.wav` has a known film, time range and label.
+2. **Segments selected.** The rules are in
+   `data/processed/azerbaijani/ada_selection/README.md`.
+   - Recordings left out: *Qaynana* (the same film as our own annotations),
+     `0924*` (unknown source), the annotators' own acted recordings and a
+     duplicated task.
+   - Segments kept: 1–8 s long, not overlapping another labelled segment,
+     and present in the team's copy of `ALL_VOICES` (3,689 of 7,377 files).
+   - Balance: 100 per emotion, spread over 13 films.
+3. **Clips extracted.** `src/extract_ada_clips.py` copied the clips on the
+   team's computer: 400 found, 0 missing, all 44.1 kHz.
+4. **Clips validated.** `src/import_ada_clips.py` checked each clip (results
+   in `results/ada_validation.json`; per-clip details are in the team's private files).
+   - All 400 passed: checksum, label against both exports, and length
+     against the annotated time range.
+   - 4 clips were excluded as near-silent (RMS below −45 dBFS), all from
+     *Boyuk dayaq*.
+   - No clip repeats the audio of another clip or of a *Qaynana* clip. One
+     candidate pair was flagged by the energy screen and rejected by the
+     waveform check.
+5. **Clips imported.** Each film is one group (`film_<name>`) and the
+   *Qaynana* clips form a 14th group. Every Azerbaijani test fold holds out
+   a whole film.
 
 ```bash
-# 1. put the long recordings in data/raw/azerbaijani/ada2023/ (keep them out of git if not redistributable)
-# 2. import the Label Studio exports
-python src/import_label_studio.py --csv path/to/all_data.csv --audio-dir data/raw/azerbaijani/ada2023
-# 3. rebuild the clean manifest, rerun everything
-python src/prepare_azerbaijani.py
-python src/validate_data.py
-python src/run_experiments.py
-python src/make_figures.py
+python src/extract_ada_clips.py --source ~/Downloads/ALL_VOICES          # on the computer with the clips
+python src/import_ada_clips.py ADA_selected_clips --chunks chunks_with_labels.csv --label-studio all_data.csv
+python src/prepare_azerbaijani.py && python src/validate_data.py
+python src/run_experiments.py && python src/learning_curve.py && python src/make_figures.py
 ```
 
-The importer keeps the original timestamps and label text and fixes label
-spellings (`surprisurprised` → `surprised`). Because the exports have no
-speaker IDs, it groups segments **by film**, so every Azerbaijani test fold
-holds out whole films. This is stricter than a speaker split and avoids the
-leakage that random clip-level splits would cause. Only the four project
-emotions are used; fear and surprised are kept in the imported file but not
-in the experiments. Record the permission in `data/DATASET_RIGHTS.md` and
-cite the creators wherever the data is used:
+Limitations of this subset:
+
+- **No speaker IDs.** Film-level splitting guarantees speaker independence
+  but cannot balance speakers within a film.
+- **Single annotator.** One person labelled each segment, and the labels
+  were not re-checked by the project team.
+- **Uneven balance across films.** *Basabas* has no happy clips,
+  *Kazbek qutusu* has no sad clips, and *Goz hekimi* contributes 4 clips.
+- **Not a random sample.** The clips available on the team's computer were
+  about half of the original segments, selected by file availability.
+
+Cite the creators wherever the data is used:
 
 > Mammadli, U., Huseynova, A., Majid, L., & Rustamov, S. (2025).
 > Cross-Linguistic Speech Emotion Detection Using Convolutional Neural

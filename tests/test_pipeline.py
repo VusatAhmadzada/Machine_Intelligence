@@ -305,7 +305,7 @@ def real_audio_available() -> bool:
 def test_clean_azerbaijani_manifest_loads_real_segments():
     from datasets import load_azerbaijani, load_clip
 
-    frame = load_azerbaijani()
+    frame = load_azerbaijani(include_ada=False)
     assert len(frame) >= 45 and frame["speaker_id"].notna().all()
     audio = load_clip(frame.iloc[0])
     assert audio.dtype == np.float32 and len(audio) > SR * 0.3
@@ -351,3 +351,113 @@ def test_label_studio_import_keeps_timestamps_and_groups_by_film(tmp_path):
     clean, _ = clean_annotations([frame])
     assert set(clean["label"]) == {"angry"}  # 'surprised' is not one of the four project labels
     assert clean["speaker_id"].unique().tolist() == ["film_boyuk_dayaq"]
+
+
+# --- ADA film clips: validation, import and film-grouped splits -------------
+
+def test_precut_clips_without_time_range_are_not_merged():
+    # pre-cut clip files have no start/end time; each must survive de-duplication
+    frame = annotation_frame([
+        {"segment_id": "ada_1", "filepath": "a1.wav", "start_seconds": np.nan, "end_seconds": np.nan,
+         "speaker_id": "film_x", "label": "sad", "review_status": "keep"},
+        {"segment_id": "ada_2", "filepath": "a2.wav", "start_seconds": np.nan, "end_seconds": np.nan,
+         "speaker_id": "film_x", "label": "happy", "review_status": "keep"},
+    ])
+    clean, _ = clean_annotations([frame])
+    assert sorted(clean["segment_id"]) == ["ada_1", "ada_2"]
+    assert clean["speaker_id"].unique().tolist() == ["film_x"]
+
+
+def test_duplicate_check_finds_contained_audio_but_not_similar_audio():
+    from import_ada_clips import envelope, find_duplicates, max_xcorr, waveform_corr
+
+    rng = np.random.default_rng(0)
+    speechlike = (rng.standard_normal(SR * 3) * np.repeat(rng.random(30), SR // 10)).astype(np.float32)
+    excerpt = speechlike[SR // 2: SR * 2].copy()
+    other = (rng.standard_normal(SR * 2) * np.repeat(rng.random(20), SR // 10)).astype(np.float32)
+    assert max_xcorr(envelope(speechlike), envelope(excerpt)) > 0.99
+    assert waveform_corr(speechlike, excerpt) > 0.99
+    assert waveform_corr(speechlike, other) < 0.5
+    dupes, _ = find_duplicates({"a": speechlike, "b": excerpt, "c": other}, {})
+    assert dupes == {"b": "a"}
+
+
+def test_quality_flags_a_silent_clip(tmp_path):
+    import soundfile as sf
+    from import_ada_clips import MIN_RMS_DBFS, quality
+
+    sf.write(tmp_path / "quiet.wav", tone(200, 2.0, amp=0.001, noise=0.0), SR)
+    sf.write(tmp_path / "loud.wav", tone(200, 2.0, amp=0.3), SR)
+    q_quiet, _ = quality(tmp_path / "quiet.wav")
+    q_loud, _ = quality(tmp_path / "loud.wav")
+    assert q_quiet["rms_dbfs"] < MIN_RMS_DBFS < q_loud["rms_dbfs"]
+    assert q_loud["decoded_seconds"] == 2.0 and q_loud["clipped_fraction"] == 0.0
+
+
+def test_film_group_merges_parts_and_ignores_year():
+    from datasets import film_group
+
+    assert film_group("Qaynana (1978)") == "film_qaynana"
+    assert film_group("Gun kecdi (1971)") == "film_gun_kecdi"
+    assert film_group("Pispisa xanim ve Sican bey (1974, animation)") == "film_pispisa_xanim_ve_sican_bey"
+
+
+HAS_ADA = ((ROOT / "data/raw/azerbaijani/ada_clips").exists()
+           and (ROOT / "data/processed/azerbaijani/azerbaijani_labels_clean_with_ada.csv").exists())
+
+
+@pytest.mark.skipif(not HAS_ADA, reason="ADA clips and private manifest not present")
+def test_azerbaijani_manifest_film_groups_do_not_leak():
+    from datasets import load_azerbaijani
+
+    frame = load_azerbaijani()
+    ada = frame[frame["speaker_id"].str.startswith("film_")]
+    assert len(ada) > 0 and (ada["speaker_id"] == ada["group_id"]).all()
+    # every film is one leave-one-film-out fold, so no film can be on both sides
+    films = sorted(frame["group_id"].unique())
+    folds = frame["group_id"].map(films.index)
+    assert (frame.groupby("group_id").apply(lambda g: folds[g.index].nunique(), include_groups=False) == 1).all()
+    assert not set(ada["source_title"]) & set(frame.loc[~frame.index.isin(ada.index), "source_title"])
+    assert set(frame["label"]) == {"neutral", "happy", "sad", "angry"}
+    assert not frame["segment_id"].duplicated().any()
+
+
+@pytest.mark.skipif(not HAS_ADA, reason="ADA clips and private manifest not present")
+def test_ada_clip_audio_matches_manifest():
+    from datasets import load_azerbaijani, load_clip
+
+    frame = load_azerbaijani()
+    ada = frame[frame["speaker_id"].str.startswith("film_")]
+    assert all(Path(p).exists() for p in ada["filepath"])
+    audio = load_clip(ada.iloc[0])
+    assert audio.dtype == np.float32 and len(audio) > SR * 0.3
+
+
+def test_missing_ada_audio_gives_clear_error(tmp_path):
+    from datasets import load_azerbaijani
+
+    manifest = tmp_path / "m.csv"
+    pd.DataFrame([{"segment_id": "ada_x", "filepath": "data/raw/azerbaijani/ada_clips/none.wav",
+                   "start_seconds": np.nan, "end_seconds": np.nan, "source_title": "Yuxu (2001)",
+                   "speaker_id": "film_yuxu", "label": "sad"}]).to_csv(manifest, index=False)
+    with pytest.raises(FileNotFoundError, match="ADA clip files are missing"):
+        load_azerbaijani(manifest)
+    assert len(load_azerbaijani(manifest, include_ada=False)) == 0
+
+
+def test_public_manifest_contains_no_ada_labels():
+    # the ADA labels are reuse-only; they must never enter the published manifest
+    from datasets import DEFAULT_AZ_MANIFEST
+
+    public = pd.read_csv(DEFAULT_AZ_MANIFEST)
+    assert not public["speaker_id"].astype(str).str.startswith("film_").any()
+    assert not public["segment_id"].astype(str).str.startswith("ada_").any()
+
+
+def test_missing_private_manifest_gives_clear_error(tmp_path, monkeypatch):
+    import datasets
+
+    monkeypatch.setattr(datasets, "FULL_AZ_MANIFEST", tmp_path / "absent.csv")
+    with pytest.raises(FileNotFoundError, match="not published"):
+        datasets.load_azerbaijani()
+    assert len(datasets.load_azerbaijani(include_ada=False)) >= 45

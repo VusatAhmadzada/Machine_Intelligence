@@ -4,7 +4,8 @@
 Dilara Imamverdiyeva, Vusat Ahmadzada, Habib Hasanov
 
 All numbers in this report come from `results/experiments/*.json`, produced by
-`src/run_experiments.py` and `src/learning_curve.py`. Tables in
+`src/run_experiments.py` and `src/learning_curve.py`. Clip-validation figures
+come from `results/ada_validation.json`. Tables in
 [`results/RESULTS.md`](../results/RESULTS.md) give every run; this report
 gives the main findings.
 
@@ -21,8 +22,9 @@ speech and Azerbaijani film dialogue. Nothing here has been validated on real
 calls.
 
 Task: classify a speech segment of 0.5–11 s into one of four emotions:
-neutral, happy, sad or angry. Comparisons that involve Azerbaijani use three
-of them: neutral, happy and angry (section 3).
+neutral, happy, sad or angry. All four are used in both languages. Three-class
+runs (without sad) are kept as a reference, because the first Azerbaijani
+pilot had almost no sad clips.
 
 ## 2. Related work and how this project differs
 
@@ -44,55 +46,91 @@ Our project does not reproduce that study. It differs in six ways:
 | Robustness | — | White noise and real film background noise at 20–0 dB SNR |
 | Cost | — | CPU latency, memory, model size and parameter count |
 | Long audio | Single clips | Emotion timeline over long recordings (demo) |
-| Data | Existing corpora | New annotation pipeline for Azerbaijani film audio, with agreement checks |
+| Data | Their Azerbaijani film annotations and English corpora | RAVDESS, our own *Qaynana* annotations and 396 validated clips from their annotations (with permission), split by film |
 
-The team also obtained five notebooks from what appears to be the data
-pipeline behind that paper. They describe about 7,400 Label Studio segments
-from Azerbaijani films and series, plus acted recordings, in six emotions.
-The audio and full labels were stored privately and are not available.
-[`EXTERNAL_DATASET_ADA_2023.md`](EXTERNAL_DATASET_ADA_2023.md) records what
-was found, what to request and how to import the data. Nothing from those
-notebooks is used in this report.
+The team also obtained notebooks and, later, the original Label Studio
+exports and pre-cut clips from the data pipeline behind that paper: about
+7,400 segments from Azerbaijani films and series in six emotions. With the
+creators' permission, we use **400 selected clips** (396 after validation).
+We use their data and labels only, not their code or results. Their reported
+numbers are not compared with ours, because the evaluation protocols differ:
+we hold out whole films. [`EXTERNAL_DATASET_ADA_2023.md`](EXTERNAL_DATASET_ADA_2023.md)
+describes the selection and validation.
 
 ## 3. Data
 
 | | English | Azerbaijani |
 |---|---|---|
-| Source | RAVDESS speech (Livingstone & Russo, 2018) | *Qaynana* (1978); *Ögey Ana* (1958) and *Məhəllə* (2003) are not yet labelled |
-| Clips used | 1,439 (1,440 files; one exact duplicate removed) | 45 labelled clips (42 in the three shared classes) |
-| Speakers | 24 actors, 12 female / 12 male | 7 characters; Cennet alone has 26 clips |
-| Labels | Acted categories (8; we use 4) | One annotator, four labels; 3 multi-speaker clips dropped |
-| Rights | CC BY-NC-SA 4.0 | Project-only permission (`data/DATASET_RIGHTS.md`) |
+| Source | RAVDESS speech (Livingstone & Russo, 2018) | *Qaynana* (1978), annotated by the team; 13 further films annotated at ADA University (Mammadli et al.) |
+| Clips used | 1,439 (1,440 files; one exact duplicate removed); 671 in the 4 project classes | 441: 45 from *Qaynana* and 396 from the ADA annotations |
+| Per class (4 emotions) | neutral 96, happy 191, sad 192, angry 192 | neutral 110, happy 115, sad 101, angry 115 |
+| Speakers | 24 actors, 12 female / 12 male | *Qaynana*: 7 characters. ADA clips: **no speaker IDs**, so evaluation groups are 14 films |
+| Labels | Acted categories (8; we use 4) | One annotator per clip, not re-checked by us; 3 multi-speaker *Qaynana* clips dropped |
+| Rights | CC BY-NC-SA 4.0 | *Qaynana*: project-only permission. ADA: reuse permission from the creators, audio not redistributed (`data/DATASET_RIGHTS.md`) |
 
-Validation (`src/validate_data.py`, full output in
-[`results/data_report.md`](../results/data_report.md)):
+**How the ADA clips were chosen** (`data/processed/azerbaijani/ada_selection/README.md`):
 
-- All 1,443 audio files match their Git LFS checksums. RAVDESS is 48 kHz;
-  5 files are stereo with identical channels, so they are mixed to mono.
-  None is clipped.
-- **Duplicate:** `03-01-03-01-02-02-07.wav` is byte-identical to its first
-  repetition. Both belong to the same actor, so this was not leakage, but
-  the clip was counted twice. It is removed.
+- **Starting point:** all 7,377 annotated segments.
+- **Recordings dropped:**
+  - *Qaynana*, which is the same film as our own annotations, so the same
+    voices could appear in training and test;
+  - recordings whose source could not be identified;
+  - the annotators' own acted recordings (personal data);
+  - one task that duplicated another.
+- **Segments kept:** one of the four labels, 1–8 s long, and not
+  overlapping another labelled segment. Only segments whose pre-cut file
+  was in the team's copy of the clips could be used (3,689 of 7,377 files).
+- **Balance:** 100 per emotion, spread over 13 films. No film gives more
+  than 19 clips of one emotion.
+
+Validation (`src/validate_data.py`, `src/import_ada_clips.py`; full output in
+[`results/data_report.md`](../results/data_report.md) and
+`results/ada_validation.json`; per-clip details are in the team's private files):
+
+- **English:**
+  - All 1,443 Git LFS audio files match their checksums.
+  - RAVDESS is 48 kHz; 5 files are stereo with identical channels, so they
+    are mixed to mono. None is clipped.
+  - **Duplicate:** `03-01-03-01-02-02-07.wav` is byte-identical to its first
+    repetition. Both belong to the same actor, so this was not leakage, but
+    the clip was counted twice. It is removed.
+- **ADA clips, all 400 passed these checks:**
+  - **Checksums:** every file matches the checksum written when it was
+    exported.
+  - **Labels:** every label equals the original label in both
+    `chunks_with_labels.csv` and the Label Studio export.
+  - **File-to-label mapping:** every clip's length matches its annotated
+    time range to within 1 ms. A random pairing would match only 0.6% of the
+    time, so each file belongs to its label.
+  - **Format:** all clips are 44.1 kHz (348 stereo, 52 mono). They are mixed
+    to mono and resampled to 16 kHz like every other clip.
+- **ADA quality checks** (thresholds fixed before looking at the data):
+  - 4 clips are excluded as near-silent (RMS below −45 dBFS), all from
+    *Boyuk dayaq*.
+  - No clip is clipped (more than 1% of samples at full scale) or mostly
+    non-speech (WebRTC VAD below 30%). The median speech fraction is 0.90.
+- **Duplicates:** no ADA clip repeats the audio of another clip or of a
+  *Qaynana* clip. Each pair is screened by energy-envelope correlation and
+  confirmed by waveform cross-correlation. One pair passed the screen; its
+  waveforms do not match (correlation 0.55), so it was kept.
 - **Speaker leakage in the old results:** `results_batch2/` treated speaker
   strings such as "Eli, Cennet" as separate speakers, so Cennet appeared in
   training and test. `src/prepare_azerbaijani.py` now drops multi-speaker
-  clips and merges spelling variants such as `Ilqar_(friend-of-Ayaz)` and
-  `Ilqar_(friend_of_Ayaz)`.
-- **Too few test clips:** the old Azerbaijani results used one 75/25 split
-  with 9–11 test clips, so their scores (0.27–0.45 macro-F1) cannot support
-  any conclusion.
-- No labelled Azerbaijani segments overlap in time. No speaker appears in
-  more than one English fold or in both languages.
-- **Sad is not usable for Azerbaijani:** only 3 sad clips exist, from 2
-  speakers, so its recall cannot be estimated.
-- **Notes worth a second listen:** three "happy" clips are singing in musical
-  scenes, one "angry" clip starts with thunder, and one "sad" clip is noted as
-  "panicking". The labels were left unchanged.
-- Only 19% of reviewed candidates shorter than 1 s were usable, against 65%
-  of those 1 s or longer. The new annotation batches therefore use 1–10 s
-  candidates.
-- **Fixed:** the manifests stored Windows paths (`C:\Users\...`), which
-  failed on macOS. The loader now resolves them by file name.
+  clips and merges spelling variants of the same name.
+- **Too few test clips in the old results:** they used one 75/25 split with
+  9–11 test clips, so their scores (0.27–0.45 macro-F1) cannot support any
+  conclusion.
+- **No overlaps:** no labelled Azerbaijani segments overlap in time, and no
+  film is in both the ADA clips and our own annotations.
+- **No speaker or film on both sides of a split:** no speaker appears in
+  more than one English fold or in both languages, and no Azerbaijani film
+  appears in more than one fold.
+- **Notes worth a second listen:** in *Qaynana*, three "happy" clips are
+  singing in musical scenes, one "angry" clip starts with thunder, and one
+  "sad" clip is noted as "panicking". The labels were left unchanged.
+- **Windows paths fixed:** the manifests stored paths such as
+  `C:\Users\...`, which failed on macOS. The loader now resolves them by
+  file name.
 
 ## 4. Methods
 
@@ -135,24 +173,32 @@ directly from the source WAV using their time stamps.
   Hyperparameters are chosen by a 3-fold speaker-grouped search *inside* each
   training fold. CNN epochs are chosen by early stopping on held-out
   *training* actors.
-- **Azerbaijani:** leave-one-speaker-out. Hyperparameters are fixed in
-  advance, because 4–6 training speakers are too few to tune on.
+- **Azerbaijani:** leave-one-film-out, 14 folds. The ADA clips have no
+  speaker IDs, and an actor can appear in many scenes of a film. Holding out
+  the whole film is therefore the smallest split that guarantees no test
+  speaker is seen in training. It also keeps one film's recording and mixing
+  chain on one side. Hyperparameters are chosen by a 3-fold film-grouped
+  search inside each training fold. CNN epochs are chosen by early stopping
+  on two held-out training films.
 - **Cross-language:** train on every clip of one language, test on every clip
-  of the other.
-- **Combined:** English plus the other Azerbaijani speakers, tested on the
-  held-out Azerbaijani speaker. Likewise for English test folds.
+  of the other. Hyperparameters are tuned on the training language only.
+- **Combined:** English plus the other Azerbaijani films, tested on the
+  held-out film. English test folds are built the same way. Hyperparameters
+  are fixed at the middle of the grid, so the added data is the only change.
 
 **Metrics.** Accuracy, macro precision/recall/F1 (macro-F1 is the primary
 metric because classes are imbalanced), per-class scores and confusion
 matrices. 95% confidence intervals come from a bootstrap that resamples
-*speakers*, not clips, because clips from one speaker are correlated.
+*speakers* (English) or *films* (Azerbaijani), not clips, because clips from
+one speaker or film are correlated. With 4 balanced classes, uniform
+guessing gives a macro-F1 of about 0.25.
 
 ## 5. Experiments and what each one tests
 
 | # | Experiment | Question |
 |---|---|---|
 | E1 | English within-language, 3 feature sets × 3 models + CNN | Which representation and model work best when data is adequate? |
-| E2 | Azerbaijani within-language (LOSO) | What can 42 clips from 5 speakers support? |
+| E2 | Azerbaijani within-language (leave-one-film-out) | How well does a model trained on some films recognise emotion in an unseen film? |
 | E3 | English → Azerbaijani and Azerbaijani → English, with and without per-corpus normalisation | How much does performance drop across language and corpus, and can unsupervised normalisation recover it? |
 | E4 | Combined training | Does adding English data help Azerbaijani, and does adding Azerbaijani hurt English? |
 | E5 | Noise: white noise and film background at 20/10/5/0 dB | How robust is each model to conditions not seen in training? |
@@ -190,61 +236,106 @@ arousal much better than valence.
 
 ![](../results/figures/confusion_matrices.png)
 
-### E2 — Azerbaijani (3 emotions, 42 clips, 5 speakers)
+### E2 — Azerbaijani (4 emotions, 441 clips, 14 films, leave-one-film-out)
 
-The best result is logistic regression on prosody: 0.569, interval
-[0.45, 0.78]. Logistic regression on MFCC + prosody gives 0.446, the CNN
-0.463 and the majority baseline 0.136. Every model beats the majority
-baseline, but the intervals of all non-trivial models overlap. **The data
-cannot rank the models.**
+| Model | MFCC | Prosody | MFCC + prosody |
+|---|---|---|---|
+| Logistic regression | 0.282 | 0.311 [0.27, 0.35] | 0.307 [0.27, 0.35] |
+| SVM (RBF) | 0.273 | 0.232 | 0.264 [0.22, 0.32] |
+| Random forest | **0.315** [0.26, 0.36] | 0.297 | 0.302 [0.25, 0.35] |
+| CNN (log-Mel) | | | 0.289 [0.24, 0.33] |
+| Majority | | | 0.124 |
 
-The 20-value prosody set does best, which is expected with this little data.
-The SVM is the weakest (0.24–0.30). Angry recall is low (20% for LogReg
-MFCC + prosody) because 11 of the 15 angry clips belong to Cennet; when she
-is the held-out speaker, only 4 angry clips remain for training.
+Macro-F1 with 95% film-bootstrap intervals. 3-class reference (neutral,
+happy, angry): logistic regression 0.444 [0.36, 0.51], SVM 0.426, random
+forest 0.418, CNN 0.389, majority 0.196 (uniform guessing about 0.33).
 
-### E3/E4 — Cross-language and combined training (3 emotions)
+![](../results/figures/azerbaijani_feature_model.png)
 
-| Model | EN→EN | AZ→AZ | EN→AZ | EN→AZ, corpus norm | AZ→EN | AZ→EN, corpus norm | EN+AZ→AZ | EN+AZ→EN |
-|---|---|---|---|---|---|---|---|---|
-| Logistic regression | 0.739 | 0.446 | **0.494** | 0.446 | 0.425 | 0.510 | 0.492 | 0.742 |
-| SVM | 0.737 | 0.285 | 0.322 | 0.458 | 0.416 | 0.500 | 0.475 | 0.740 |
-| Random forest | 0.738 | 0.422 | 0.230 | **0.493** | 0.432 | **0.520** | **0.506** | 0.737 |
-| CNN | 0.674 | 0.463 | 0.271 | — | 0.394 | — | 0.296 | — |
+- **On an unseen film, every model is only slightly better than guessing.**
+  - The best scores are 0.31–0.32 (random forest on MFCC, logistic
+    regression on prosody). Uniform guessing gives 0.25.
+  - Three models have intervals that only just exclude 0.25 (lower bounds
+    0.26–0.27).
+  - The five best models cannot be told apart.
+  - Scores vary a lot between films: the standard deviation of per-fold
+    macro-F1 is 0.08–0.12.
+- **Sad is the hardest class** (per-class F1 0.15–0.29). The confusion
+  matrices are close to uniform: the random forest recalls only 20–42% of
+  each class, and its errors spread over all other classes.
+- **Why the scores are low: the classes barely differ acoustically in the
+  film clips.**
+  - Pitch: the class means of the ADA clips span only 11.5–13.4 semitones
+    (re 100 Hz). In RAVDESS they span 8.2–14.3.
+  - Spectral centroid: 1.94–2.04 kHz in the ADA clips, against 1.59–2.05 kHz
+    in RAVDESS.
+  - Log-energy: −3.73 to −3.47 in the ADA clips, against −5.52 to −3.81 in
+    RAVDESS.
+  - Likely reasons:
+    - Film dialogue is mixed with music and effects, and is normalised by
+      the film's sound mix.
+    - Labels were given by one annotator watching the scene, so context may
+      have shaped them.
+    - The 13 films span 1958–2001 and include an animation.
+  - **The low scores are not a data-handling error.** The file-to-label
+    mapping is confirmed (section 3), and the same code reaches 0.63 on
+    English.
+- **Comparison with the first pilot.** The earlier 3-class result of 0.57
+  came from leave-one-speaker-out *within one film* (*Qaynana*). There, test
+  speakers shared the training film's recording chain and scenes. The
+  film-level split here is stricter and closer to deployment on new audio.
+  Its 3-class result of 0.44 is lower but more trustworthy.
+
+The confusion-matrix figure under E1 includes the Azerbaijani random forest
+and the best English → Azerbaijani model.
+
+
+### E3/E4 — Cross-language and combined training (4 emotions)
+
+| Model | EN→EN | AZ→AZ | EN→AZ | EN→AZ, corpus norm | AZ→EN | AZ→EN, corpus norm | EN+AZ→AZ | EN+AZ→AZ, corpus norm | EN+AZ→EN |
+|---|---|---|---|---|---|---|---|---|---|
+| Logistic regression | 0.634 | 0.307 | 0.185 | **0.320** | 0.262 | 0.392 | 0.315 | **0.344** | 0.553 |
+| SVM | 0.635 | 0.264 | 0.166 | 0.284 | 0.121 | 0.280 | 0.247 | 0.278 | 0.536 |
+| Random forest | 0.636 | 0.302 | **0.252** | 0.250 | 0.226 | **0.439** | 0.304 | 0.307 | **0.635** |
+| CNN | 0.573 | 0.289 | 0.217 | — | 0.261 | — | 0.309 | — | — |
 
 Macro-F1. Arrows read training language → test language. Within-language
-columns use the protocols of E1 and E2; intervals are in `results/RESULTS.md`.
+columns use the protocols of E1 and E2. Intervals and the 3-class
+reference table are in `results/RESULTS.md`.
 
 ![](../results/figures/cross_language_matrix.png)
 
-- **English → Azerbaijani is a large drop:** from 0.74 to 0.23–0.49. The
-  flexible models fail badly. The SVM predicts "happy" for 37 of 42
-  Azerbaijani clips, and the random forest for 40. Logistic regression, which
-  its inner search set to strong regularisation (C = 0.01), transfers best
-  (0.494). That is as good as training on Azerbaijani itself, but the
-  interval [0.43, 0.65] is wide.
-- **Why the drop happens:** feature means show that Azerbaijani *neutral*
-  speech has a mean pitch of 13.6 semitones (re 100 Hz) and a spectral
-  centroid of 1.89 kHz. That is close to English *happy* (13.7 st, 1.84 kHz),
-  not English neutral (8.2 st, 1.59 kHz). The order neutral < happy < angry
-  holds within each language, but the whole Azerbaijani distribution is
-  shifted. The likely causes are different voices (Cennet is a
-  high-pitched, expressive character), film recording and mixing, and
-  theatrical acting style. Language alone cannot be separated from these.
-- **Per-corpus normalisation helps the flexible models.** Standardising each
+- **English → Azerbaijani falls to guessing level without normalisation**
+  (0.17–0.25). Logistic regression and the SVM predict "sad" for 79% of the
+  Azerbaijani clips. Relative to RAVDESS, every film clip looks low-arousal
+  and dark: the film audio lacks the quiet-to-loud and low-to-high pitch
+  contrasts that separate RAVDESS classes.
+- **Per-corpus normalisation recovers part of the gap.** Standardising each
   corpus's features with its own mean and variance uses no labels.
-  English → Azerbaijani rises to 0.46–0.49 for SVM and RF, and
-  Azerbaijani → English to 0.50–0.52 for all three models. This supports
-  the shift explanation. It does not help logistic regression on
-  English → Azerbaijani, and it would need care in deployment (it needs a
-  batch of unlabelled target audio).
-- **Azerbaijani → English is 0.39–0.43** from just 42 training clips, rising
-  to 0.50–0.52 with normalisation.
-- **Combined training** raises Azerbaijani results for SVM (0.29 → 0.48) and
-  RF (0.42 → 0.51) and leaves English unchanged (0.74). With 5 Azerbaijani
-  speakers the intervals still overlap.
-- **The CNN transfers worst** (0.27, 0.39, 0.30). It learns spectral detail
-  specific to RAVDESS's studio recordings.
+  - English → Azerbaijani: logistic regression reaches 0.320 [0.27, 0.35].
+    That equals training on Azerbaijani itself (0.31).
+  - Azerbaijani → English: 0.39 (logistic regression) and 0.44
+    [0.41, 0.46] (random forest), up from 0.12–0.26.
+  - This supports the explanation that a corpus-level shift (recording,
+    mixing, voices, style) dominates. Language cannot be separated from
+    these differences.
+  - In deployment it would need a batch of unlabelled audio from the target
+    corpus.
+- **Combined training helps Azerbaijani a little, and only with
+  normalisation.** Logistic regression on English + other films with corpus
+  normalisation gives **0.344 [0.31, 0.38]**, the best Azerbaijani result in
+  the project. The same model trained on Azerbaijani only, with the same
+  fixed hyperparameters, gives 0.295. The intervals overlap.
+- **Adding Azerbaijani data hurts English for the linear models.** Logistic
+  regression falls from 0.625 to 0.553 and the SVM from 0.623 to 0.536
+  (same fixed hyperparameters). The random forest is unaffected (0.633 →
+  0.635). The film clips pull the class boundaries of the linear models
+  toward a distribution where the classes overlap.
+- **The CNN transfers worst** (0.22 and 0.26). It learns spectral detail
+  specific to each corpus's recordings.
+- **3-class reference:** English → Azerbaijani 0.26–0.38, or 0.36–0.40 with
+  normalisation; Azerbaijani → English 0.19–0.36, or 0.47–0.51 with
+  normalisation.
 
 ### E5 — Noise robustness (English, 4 emotions, trained on clean audio)
 
@@ -276,10 +367,12 @@ clean-speech gap. A practical next step is noise-augmented training.
 
 | Model | File | Parameters | Training (incl. tuning) | Latency per clip (median) | Real-time factor | Memory after load / peak |
 |---|---|---|---|---|---|---|
-| LogReg (MFCC + prosody) | 9 KB | 724 | 0.2 s | 15.5 ms | 0.008 | 15 / 23 MB |
-| SVM | 886 KB | 110k support-vector values | 0.9 s | 16.2 ms | 0.008 | 16 / 24 MB |
-| Random forest | 7.5 MB | 55k tree nodes | 12.4 s | 62.8 ms | 0.032 | 37 / 45 MB |
-| CNN | 252 KB | 60,916 | 46 s | **4.1 ms** | **0.002** | 22 / 46 MB |
+| LogReg (MFCC + prosody) | 9 KB | 724 | 0.2 s | 15.9 ms | 0.008 | 14 / 22 MB |
+| SVM | 886 KB | 110k support-vector values | 0.8 s | 17.2 ms | 0.009 | 16 / 24 MB |
+| Random forest | 7.5 MB | 55k tree nodes | 12.3 s | 60.7 ms | 0.031 | 37 / 45 MB |
+| CNN | 252 KB | 60,916 | 45 s | **4.1 ms** | **0.002** | 22 / 47 MB |
+| Bilingual SVM (EN + AZ, 1,112 clips) | 1.6 MB | 194k support-vector values | 2.1 s | 15.8 ms | 0.008 | 17 / 25 MB |
+| Bilingual CNN (EN + AZ, 1,112 clips) | 252 KB | 60,916 | 125 s | 4.0 ms | 0.002 | 22 / 47 MB |
 
 Measured with 2 CPU cores on Linux x86-64, single-clip inference, 50 clips
 with a mean length of 1.9 s after trimming. Memory is measured in a fresh
@@ -290,9 +383,10 @@ the stage, not on model complexity:
 
 - **Classical models are dominated by feature extraction.** About 15 ms of
   each clip goes to pitch tracking with YIN; the classifier itself takes
-  0.4–1 ms.
+  0.3–1 ms.
 - **The CNN is the fastest end to end.** Its input is just a Mel
-  spectrogram, and the network is small.
+  spectrogram, and the network is small. The bilingual SVM's size grows with
+  its training set (more support vectors); the CNN's does not.
 - **The random forest is the largest and slowest,** with no accuracy gain.
 
 For an embedded or phone-side system, the CNN or the logistic regression
@@ -316,8 +410,10 @@ Performance levels off at about **80 clips per class**, and 40 per class
 already reaches 94% of the plateau. **Speaker variety** matters as much as
 clip count: at least **12–16 speakers** are needed.
 
-The Azerbaijani set has 11–16 clips per class and, in effect, 1–2 dominant
-speakers. Those are the conditions where these curves are steepest.
+The Azerbaijani set now has 101–115 clips per class, beyond the English
+plateau of about 80. It still scores only about 0.31 (E2). For film audio, the
+limiting factor is therefore not the number of clips. It is the variability
+between films and, probably, label noise (section 9).
 
 ## 7. Emotion timeline for long recordings
 
@@ -333,8 +429,9 @@ speakers. Those are the conditions where these curves are steepest.
 ![](../results/figures/timeline_mehelle_excerpt.png)
 
 The example is a 60 s excerpt of *Məhəllə*, a film never used for labels,
-classified with the bilingual SVM. These predictions are **not verified**:
-the excerpt has no labels.
+classified with the 4-class bilingual SVM. These predictions are **not
+verified**: the excerpt has no labels. Given E2, Azerbaijani timeline
+predictions should be read as rough indications only.
 
 **Escalation detection is future work.** Detecting escalation would need
 conversation-level labels marking where escalation starts, and a definition
@@ -342,6 +439,14 @@ the annotators agree on. Without them, any threshold on the "angry" curve
 would be unvalidated, so the timeline shows predictions only.
 
 ## 8. Data requirements and annotation plan
+
+This plan was written for the project's own films, before the ADA clips were
+added. Those clips met the clip-count targets below (101–115 per class)
+without lifting film-level scores (E2). The main lesson is that **label
+quality and speaker information** now matter more than volume. The
+two-annotator workflow below addresses label quality, and the speaker names
+it records address speaker information. The first priority is to double-label
+a sample of ADA clips to measure agreement.
 
 The learning curves suggest targets of **≥ 80 clips per emotion from ≥ 12
 speakers**, with no speaker above about 25% of a class. These figures assume
@@ -371,35 +476,42 @@ How the team should run it:
 
 ## 9. Limitations and threats to validity
 
-- **Small Azerbaijani set.** 42 clips, 5 speakers, one film, one annotator.
-  All Azerbaijani conclusions are tentative; the confidence intervals are the
-  honest summary.
-- **Language is confounded with other differences.** The two datasets differ
-  in language, but also in recording conditions, acting style and speakers.
-  "Cross-language" drops include all of these.
+- **No speaker IDs for the ADA clips.** Holding out whole films guarantees
+  speaker independence. However, it cannot balance speakers within a film,
+  and some films contribute far more clips than others (4–52).
+- **Single-annotator labels.** Each Azerbaijani clip was labelled by one
+  person, and we did not re-check the ADA labels. Label noise probably
+  limits the Azerbaijani scores, and we cannot measure it without a second
+  annotation.
+- **The selection is not a random sample.** Only clips present in the team's
+  copy of the pre-cut files could be used (about half). *Basabas* has no
+  happy clips and *Kazbek qutusu* no sad clips.
+- **Language is confounded with other differences.** The corpora differ in
+  language, but also in recording conditions, sound mixing, era, acting
+  style and speakers. "Cross-language" drops include all of these.
 - **Acted speech only.** Both datasets are acted, so results do not show
   performance on spontaneous or call-centre speech. RAVDESS uses only two
   sentences, which makes it lexically trivial.
-- **Hyperparameters for Azerbaijani were fixed, not tuned.** A tuned model
-  might do better, but tuning on 4–6 speakers would overfit.
 - **The CNN is untuned.** It was trained once per fold with early stopping;
-  architecture and learning rate were not searched. A tuned CNN might close
-  the clean-speech gap.
+  architecture and learning rate were not searched.
 - **Pretrained encoders were not evaluated.** wav2vec 2.0 / HuBERT embeddings
   are implemented and tested with a randomly initialised model only. Hugging
   Face was not reachable from the build environment. To run them:
   `pip install transformers` and
   `python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/wav2vec2-base`.
+- **The ADA audio is not in the repository.** Rerunning the Azerbaijani
+  experiments needs the 396 clips in `data/raw/azerbaijani/ada_clips/`. The
+  saved results and models do not.
 - **Library versions.** Saved models depend on scikit-learn and PyTorch
   versions. If loading fails, run
   `python src/run_experiments.py --only final_models`.
 
 ## 10. Future work
 
-1. Ask the ADA authors for permission and their Label Studio exports and
-   audio (`docs/EXTERNAL_DATASET_ADA_2023.md`). Also annotate the six
-   batches with two annotators, then rerun everything. More Azerbaijani data
-   is the single most valuable step.
+1. Double-label a sample of the ADA clips (for example 100) with two team
+   members, using the annotation app, to measure agreement and label noise.
+   If agreement is low, keep only agreed clips and rerun. Ask the ADA
+   authors whether speaker or character names exist.
 2. Run the pretrained-encoder experiment, which is expected to help most on
    the small Azerbaijani set.
 3. Noise-augmented training and per-speaker feature normalisation.
@@ -414,6 +526,7 @@ How the team should run it:
 Every result is regenerated by:
 
 ```bash
+python src/import_ada_clips.py <ADA export folder> --chunks chunks_with_labels.csv --label-studio all_data.csv
 python src/prepare_azerbaijani.py
 python src/validate_data.py
 python src/run_experiments.py
@@ -421,8 +534,15 @@ python src/learning_curve.py
 python src/make_figures.py
 ```
 
-Seeds are fixed (42). The full run takes about 35 minutes on 2 CPU cores.
-`pytest` runs 47 tests.
+Seeds are fixed (42). The full run takes about 90 minutes on 2 CPU cores,
+most of it the 14-fold Azerbaijani CNN runs. English results are identical
+to the earlier run, which confirms determinism. `pytest` runs 56 tests.
+Without the private ADA files, 2 of them are skipped; without the Git LFS
+audio, 1 more is skipped.
+
+The first command needs the team's private ADA files (the exported clips,
+`ada_selection.csv` and the original exports). They are not published,
+because the creators gave permission to reuse the data, not to publish it.
 
 ## 12. AI-use disclosure
 

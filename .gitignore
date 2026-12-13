@@ -4,3 +4,10 @@ __pycache__/
 .ipynb_checkpoints/
 results/cache/
 *.pyc
+# ADA clips: reuse only with the creators' permission, never committed
+data/raw/azerbaijani/ada_clips/
+# ADA per-clip labels: reuse permission only, not published (shared privately in the team)
+data/processed/azerbaijani/imported/
+data/processed/azerbaijani/azerbaijani_labels_clean_with_ada.csv
+data/processed/azerbaijani/ada_selection/*.csv
+results/tables/ada_clip_checks.csv
