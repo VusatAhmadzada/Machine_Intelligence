@@ -1,0 +1,1133 @@
+{
+  "protocol": "Azerbaijani test: leave-one-Azerbaijani-speaker-out; training = all English clips + the other Azerbaijani speakers. English test: same 6 actor folds as within_english; training = other English folds + all Azerbaijani clips. Hyperparameters fixed (middle of grid) so the only change versus single-language training is the added data.",
+  "labels": [
+    "neutral",
+    "happy",
+    "angry"
+  ],
+  "runs": {
+    "test_az|logreg|mfcc_prosody|none": {
+      "n": 42,
+      "accuracy": 0.5,
+      "macro_precision": 0.4959514170040486,
+      "macro_recall": 0.49318181818181817,
+      "macro_f1": 0.49206349206349204,
+      "per_class": {
+        "neutral": {
+          "precision": 0.5,
+          "recall": 0.45454545454545453,
+          "f1": 0.47619047619047616,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.5263157894736842,
+          "recall": 0.625,
+          "f1": 0.5714285714285714,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.46153846153846156,
+          "recall": 0.4,
+          "f1": 0.42857142857142855,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          3,
+          3
+        ],
+        [
+          2,
+          10,
+          4
+        ],
+        [
+          3,
+          6,
+          6
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "accuracy_ci95": [
+        0.3157894736842105,
+        0.6176470588235294
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|logreg|mfcc_prosody|none": {
+      "n": 479,
+      "accuracy": 0.755741127348643,
+      "macro_precision": 0.7397699372975621,
+      "macro_recall": 0.7460187609075044,
+      "macro_f1": 0.7422964386971622,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6568627450980392,
+          "recall": 0.6979166666666666,
+          "f1": 0.6767676767676768,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7584269662921348,
+          "recall": 0.7068062827225131,
+          "f1": 0.7317073170731707,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8040201005025126,
+          "recall": 0.8333333333333334,
+          "f1": 0.8184143222506394,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          67,
+          22,
+          7
+        ],
+        [
+          24,
+          135,
+          32
+        ],
+        [
+          11,
+          21,
+          160
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6866756381512182,
+        0.7954345367160717
+      ],
+      "accuracy_ci95": [
+        0.7077244258872651,
+        0.8041666666666667
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|logreg|mfcc_prosody|single_language_fixed_params": {
+      "n": 42,
+      "accuracy": 0.5,
+      "macro_precision": 0.47049247049247045,
+      "macro_recall": 0.47954545454545455,
+      "macro_f1": 0.44646464646464645,
+      "per_class": {
+        "neutral": {
+          "precision": 0.4444444444444444,
+          "recall": 0.36363636363636365,
+          "f1": 0.4,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.5384615384615384,
+          "recall": 0.875,
+          "f1": 0.6666666666666666,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.42857142857142855,
+          "recall": 0.2,
+          "f1": 0.2727272727272727,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          4,
+          5,
+          2
+        ],
+        [
+          0,
+          14,
+          2
+        ],
+        [
+          5,
+          7,
+          3
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.34748538011695906,
+        0.873015873015873
+      ],
+      "accuracy_ci95": [
+        0.39285714285714285,
+        0.8125
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|logreg|mfcc_prosody|single_language_fixed_params": {
+      "n": 479,
+      "accuracy": 0.7494780793319415,
+      "macro_precision": 0.7368564271587675,
+      "macro_recall": 0.7407922484002327,
+      "macro_f1": 0.7385108277856401,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6767676767676768,
+          "recall": 0.6979166666666666,
+          "f1": 0.6871794871794872,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7348066298342542,
+          "recall": 0.6963350785340314,
+          "f1": 0.7150537634408602,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.7989949748743719,
+          "recall": 0.828125,
+          "f1": 0.8132992327365729,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          67,
+          25,
+          4
+        ],
+        [
+          22,
+          133,
+          36
+        ],
+        [
+          10,
+          23,
+          159
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6853486134508234,
+        0.7901905711059334
+      ],
+      "accuracy_ci95": [
+        0.6981082940251572,
+        0.7987421383647799
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|svm|mfcc_prosody|none": {
+      "n": 42,
+      "accuracy": 0.5,
+      "macro_precision": 0.5695767195767195,
+      "macro_recall": 0.48093434343434344,
+      "macro_f1": 0.4747474747474747,
+      "per_class": {
+        "neutral": {
+          "precision": 0.8,
+          "recall": 0.36363636363636365,
+          "f1": 0.5,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.4642857142857143,
+          "recall": 0.8125,
+          "f1": 0.5909090909090909,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.4444444444444444,
+          "recall": 0.26666666666666666,
+          "f1": 0.3333333333333333,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          4,
+          5,
+          2
+        ],
+        [
+          0,
+          13,
+          3
+        ],
+        [
+          1,
+          10,
+          4
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.38240932443830994,
+        0.9285714285714286
+      ],
+      "accuracy_ci95": [
+        0.43661971830985913,
+        0.8461538461538461
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|svm|mfcc_prosody|none": {
+      "n": 479,
+      "accuracy": 0.7578288100208769,
+      "macro_precision": 0.7419279782359679,
+      "macro_recall": 0.7391288539848749,
+      "macro_f1": 0.7404642094415134,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6666666666666666,
+          "recall": 0.6458333333333334,
+          "f1": 0.656084656084656,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.734375,
+          "recall": 0.7382198952879581,
+          "f1": 0.7362924281984334,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8247422680412371,
+          "recall": 0.8333333333333334,
+          "f1": 0.8290155440414507,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          62,
+          28,
+          6
+        ],
+        [
+          22,
+          141,
+          28
+        ],
+        [
+          9,
+          23,
+          160
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6849412310047799,
+        0.789583052565631
+      ],
+      "accuracy_ci95": [
+        0.7104166666666667,
+        0.803347280334728
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|svm|mfcc_prosody|single_language_fixed_params": {
+      "n": 42,
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.3134920634920635,
+      "macro_recall": 0.3133838383838384,
+      "macro_f1": 0.28518265360370626,
+      "per_class": {
+        "neutral": {
+          "precision": 0.25,
+          "recall": 0.18181818181818182,
+          "f1": 0.21052631578947367,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.35714285714285715,
+          "recall": 0.625,
+          "f1": 0.45454545454545453,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.3333333333333333,
+          "recall": 0.13333333333333333,
+          "f1": 0.19047619047619047,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          2,
+          8,
+          1
+        ],
+        [
+          3,
+          10,
+          3
+        ],
+        [
+          3,
+          10,
+          2
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.19743555105257232,
+        0.7333333333333334
+      ],
+      "accuracy_ci95": [
+        0.25,
+        0.625
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|svm|mfcc_prosody|single_language_fixed_params": {
+      "n": 479,
+      "accuracy": 0.7640918580375783,
+      "macro_precision": 0.7492106868034757,
+      "macro_recall": 0.7426647033158814,
+      "macro_f1": 0.7453277034002941,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6630434782608695,
+          "recall": 0.6354166666666666,
+          "f1": 0.648936170212766,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7219512195121951,
+          "recall": 0.774869109947644,
+          "f1": 0.7474747474747475,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8626373626373627,
+          "recall": 0.8177083333333334,
+          "f1": 0.839572192513369,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          61,
+          31,
+          4
+        ],
+        [
+          22,
+          148,
+          21
+        ],
+        [
+          9,
+          26,
+          157
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6905758248742269,
+        0.7965282760622298
+      ],
+      "accuracy_ci95": [
+        0.7181332965691102,
+        0.8104166666666667
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|random_forest|mfcc_prosody|none": {
+      "n": 42,
+      "accuracy": 0.5476190476190477,
+      "macro_precision": 0.6501792114695341,
+      "macro_recall": 0.5226010101010101,
+      "macro_f1": 0.5064167510976022,
+      "per_class": {
+        "neutral": {
+          "precision": 0.8,
+          "recall": 0.36363636363636365,
+          "f1": 0.5,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.4838709677419355,
+          "recall": 0.9375,
+          "f1": 0.6382978723404256,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.6666666666666666,
+          "recall": 0.26666666666666666,
+          "f1": 0.38095238095238093,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          4,
+          6,
+          1
+        ],
+        [
+          0,
+          15,
+          1
+        ],
+        [
+          1,
+          10,
+          4
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.4271322058556102,
+        0.873015873015873
+      ],
+      "accuracy_ci95": [
+        0.4772727272727273,
+        0.8125
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|random_forest|mfcc_prosody|none": {
+      "n": 479,
+      "accuracy": 0.7453027139874739,
+      "macro_precision": 0.7311157796451914,
+      "macro_recall": 0.7511725567190227,
+      "macro_f1": 0.7374251637289567,
+      "per_class": {
+        "neutral": {
+          "precision": 0.625,
+          "recall": 0.78125,
+          "f1": 0.6944444444444444,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7588235294117647,
+          "recall": 0.675392670157068,
+          "f1": 0.7146814404432132,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8095238095238095,
+          "recall": 0.796875,
+          "f1": 0.8031496062992126,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          75,
+          18,
+          3
+        ],
+        [
+          29,
+          129,
+          33
+        ],
+        [
+          16,
+          23,
+          153
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6956358003646276,
+        0.7780240640016212
+      ],
+      "accuracy_ci95": [
+        0.7070913964435147,
+        0.783362970711297
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|random_forest|mfcc_prosody|single_language_fixed_params": {
+      "n": 42,
+      "accuracy": 0.4523809523809524,
+      "macro_precision": 0.45171957671957674,
+      "macro_recall": 0.44595959595959594,
+      "macro_f1": 0.42209116872519564,
+      "per_class": {
+        "neutral": {
+          "precision": 0.625,
+          "recall": 0.45454545454545453,
+          "f1": 0.5263157894736842,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.4444444444444444,
+          "recall": 0.75,
+          "f1": 0.5581395348837209,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.2857142857142857,
+          "recall": 0.13333333333333333,
+          "f1": 0.18181818181818182,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          4,
+          2
+        ],
+        [
+          1,
+          12,
+          3
+        ],
+        [
+          2,
+          11,
+          2
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.3242424242424242,
+        0.7320574162679425
+      ],
+      "accuracy_ci95": [
+        0.35992857142857143,
+        0.6875
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|random_forest|mfcc_prosody|single_language_fixed_params": {
+      "n": 479,
+      "accuracy": 0.7494780793319415,
+      "macro_precision": 0.7347708364101807,
+      "macro_recall": 0.7477457824316464,
+      "macro_f1": 0.7398480018640528,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6396396396396397,
+          "recall": 0.7395833333333334,
+          "f1": 0.6859903381642513,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.73224043715847,
+          "recall": 0.7015706806282722,
+          "f1": 0.7165775401069518,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8324324324324325,
+          "recall": 0.8020833333333334,
+          "f1": 0.8169761273209549,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          71,
+          22,
+          3
+        ],
+        [
+          29,
+          134,
+          28
+        ],
+        [
+          11,
+          27,
+          154
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6950464080989927,
+        0.7841267735751454
+      ],
+      "accuracy_ci95": [
+        0.7070976202380639,
+        0.791231732776618
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|logreg|mfcc_prosody|corpus_norm": {
+      "n": 42,
+      "accuracy": 0.5476190476190477,
+      "macro_precision": 0.48900772430184186,
+      "macro_recall": 0.5025252525252525,
+      "macro_f1": 0.4664786967418546,
+      "per_class": {
+        "neutral": {
+          "precision": 0.3333333333333333,
+          "recall": 0.09090909090909091,
+          "f1": 0.14285714285714285,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.5454545454545454,
+          "recall": 0.75,
+          "f1": 0.631578947368421,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.5882352941176471,
+          "recall": 0.6666666666666666,
+          "f1": 0.625,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          1,
+          7,
+          3
+        ],
+        [
+          0,
+          12,
+          4
+        ],
+        [
+          2,
+          3,
+          10
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.29877369007803795,
+        0.6746031746031745
+      ],
+      "accuracy_ci95": [
+        0.375,
+        0.6666666666666666
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|logreg|mfcc_prosody|corpus_norm": {
+      "n": 479,
+      "accuracy": 0.7494780793319415,
+      "macro_precision": 0.7332743623765295,
+      "macro_recall": 0.751190735892961,
+      "macro_f1": 0.7387832883007919,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6134453781512605,
+          "recall": 0.7604166666666666,
+          "f1": 0.6790697674418604,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7705882352941177,
+          "recall": 0.6858638743455497,
+          "f1": 0.7257617728531855,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8157894736842105,
+          "recall": 0.8072916666666666,
+          "f1": 0.8115183246073299,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          73,
+          17,
+          6
+        ],
+        [
+          31,
+          131,
+          29
+        ],
+        [
+          15,
+          22,
+          155
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6880578092568745,
+        0.7858683047085163
+      ],
+      "accuracy_ci95": [
+        0.7020833333333333,
+        0.7933301800626305
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|svm|mfcc_prosody|corpus_norm": {
+      "n": 42,
+      "accuracy": 0.35714285714285715,
+      "macro_precision": 0.4023569023569023,
+      "macro_recall": 0.3316919191919192,
+      "macro_f1": 0.31550321024005235,
+      "per_class": {
+        "neutral": {
+          "precision": 0.5,
+          "recall": 0.09090909090909091,
+          "f1": 0.15384615384615385,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.3181818181818182,
+          "recall": 0.4375,
+          "f1": 0.3684210526315789,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.3888888888888889,
+          "recall": 0.4666666666666667,
+          "f1": 0.42424242424242425,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          1,
+          7,
+          3
+        ],
+        [
+          1,
+          7,
+          8
+        ],
+        [
+          0,
+          8,
+          7
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.1590643274853801,
+        0.5130492424242423
+      ],
+      "accuracy_ci95": [
+        0.19047619047619047,
+        0.5
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|svm|mfcc_prosody|corpus_norm": {
+      "n": 479,
+      "accuracy": 0.755741127348643,
+      "macro_precision": 0.7408421770858956,
+      "macro_recall": 0.7443553664921465,
+      "macro_f1": 0.7416183574879227,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6346153846153846,
+          "recall": 0.6875,
+          "f1": 0.66,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7185929648241206,
+          "recall": 0.7486910994764397,
+          "f1": 0.7333333333333333,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.8693181818181818,
+          "recall": 0.796875,
+          "f1": 0.8315217391304348,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          66,
+          28,
+          2
+        ],
+        [
+          27,
+          143,
+          21
+        ],
+        [
+          11,
+          28,
+          153
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.696548322423338,
+        0.7847853678065388
+      ],
+      "accuracy_ci95": [
+        0.7118997912317327,
+        0.7979166666666667
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|random_forest|mfcc_prosody|corpus_norm": {
+      "n": 42,
+      "accuracy": 0.47619047619047616,
+      "macro_precision": 0.5277777777777778,
+      "macro_recall": 0.4628787878787879,
+      "macro_f1": 0.471677559912854,
+      "per_class": {
+        "neutral": {
+          "precision": 0.6666666666666666,
+          "recall": 0.36363636363636365,
+          "f1": 0.47058823529411764,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.4166666666666667,
+          "recall": 0.625,
+          "f1": 0.5,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.5,
+          "recall": 0.4,
+          "f1": 0.4444444444444444,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          4,
+          6,
+          1
+        ],
+        [
+          1,
+          10,
+          5
+        ],
+        [
+          1,
+          8,
+          6
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.405116185897436,
+        0.8128654970760234
+      ],
+      "accuracy_ci95": [
+        0.4264705882352941,
+        0.6875
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    },
+    "test_en|random_forest|mfcc_prosody|corpus_norm": {
+      "n": 479,
+      "accuracy": 0.7390396659707724,
+      "macro_precision": 0.7263999587099438,
+      "macro_recall": 0.7476912449098313,
+      "macro_f1": 0.7333047938018854,
+      "per_class": {
+        "neutral": {
+          "precision": 0.628099173553719,
+          "recall": 0.7916666666666666,
+          "f1": 0.7004608294930875,
+          "support": 96
+        },
+        "happy": {
+          "precision": 0.7314285714285714,
+          "recall": 0.6701570680628273,
+          "f1": 0.6994535519125683,
+          "support": 191
+        },
+        "angry": {
+          "precision": 0.819672131147541,
+          "recall": 0.78125,
+          "f1": 0.8,
+          "support": 192
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          76,
+          17,
+          3
+        ],
+        [
+          33,
+          128,
+          30
+        ],
+        [
+          12,
+          30,
+          150
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.6936150020981142,
+        0.7736779190746927
+      ],
+      "accuracy_ci95": [
+        0.7014613778705637,
+        0.7766179540709812
+      ],
+      "n_speakers": 24,
+      "n_boot": 1000
+    },
+    "test_az|cnn|log_mel|none": {
+      "n": 42,
+      "accuracy": 0.42857142857142855,
+      "macro_precision": 0.3428571428571428,
+      "macro_recall": 0.37916666666666665,
+      "macro_f1": 0.296078431372549,
+      "per_class": {
+        "neutral": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 11
+        },
+        "happy": {
+          "precision": 0.42857142857142855,
+          "recall": 0.9375,
+          "f1": 0.5882352941176471,
+          "support": 16
+        },
+        "angry": {
+          "precision": 0.6,
+          "recall": 0.2,
+          "f1": 0.3,
+          "support": 15
+        }
+      },
+      "labels": [
+        "neutral",
+        "happy",
+        "angry"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          9,
+          2
+        ],
+        [
+          1,
+          15,
+          0
+        ],
+        [
+          1,
+          11,
+          3
+        ]
+      ],
+      "macro_f1_ci95": [
+        0.23033509700176366,
+        0.47058823529411764
+      ],
+      "accuracy_ci95": [
+        0.3563218390804598,
+        0.6875
+      ],
+      "n_speakers": 5,
+      "n_boot": 1000
+    }
+  },
+  "generated": "2026-12-13 21:21:14",
+  "platform": "Linux x86_64, Python 3.13.18"
+}

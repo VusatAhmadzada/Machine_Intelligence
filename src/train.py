@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import time
 import tracemalloc
 
@@ -60,9 +60,15 @@ def resolve_manifest_filepath(
     language: str,
     project_root: Path | None = None,
 ) -> str:
+    # Manifests written on Windows store paths such as C:\...\movie.wav.
+    # On macOS/Linux those are not real paths, so fall back to the file name.
+    if "\\" in value or (len(value) > 1 and value[1] == ":"):
+        value = PureWindowsPath(value).name
     audio_path = Path(value)
     if audio_path.is_absolute():
-        return str(audio_path)
+        if audio_path.exists():
+            return str(audio_path)
+        audio_path = Path(audio_path.name)
 
     manifest_relative_path = manifest_path.parent / audio_path
     if manifest_relative_path.exists() or audio_path.name != str(audio_path):
@@ -259,7 +265,7 @@ def main() -> None:
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=Path("data/raw/azerbaijani/manifest.csv"),
+        default=Path("data/processed/azerbaijani/azerbaijani_labels_clean.csv"),
     )
     parser.add_argument(
         "--output",

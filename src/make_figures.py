@@ -1,0 +1,309 @@
+"""Turn results/experiments/*.json into tables (CSV + Markdown) and figures (PNG).
+
+    python src/make_figures.py
+Writes results/tables/*.csv, results/figures/*.png and results/RESULTS.md.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from datasets import PROJECT_ROOT
+
+RES = PROJECT_ROOT / "results"
+EXP = RES / "experiments"
+FIG = RES / "figures"
+TAB = RES / "tables"
+
+# categorical slots in fixed order (validated reference palette)
+MODEL_COLOURS = {"logreg": "#257de0", "svm": "#f47230", "random_forest": "#00b894", "cnn": "#6a4ce2"}
+MODEL_NAMES = {"majority": "Majority", "logreg": "Logistic regression", "svm": "SVM (RBF)",
+               "random_forest": "Random forest", "cnn": "CNN (log-Mel)"}
+FEATURE_NAMES = {"mfcc": "MFCC", "prosody": "Prosody", "mfcc_prosody": "MFCC + prosody", "log_mel": "log-Mel"}
+TEXT, MUTED, GRID = "#191919", "#666666", "#E6E6E6"
+
+plt.rcParams.update({
+    "font.size": 10, "axes.edgecolor": "#BBBBBB", "axes.labelcolor": TEXT, "xtick.color": MUTED,
+    "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150,
+})
+
+
+def load(name: str) -> dict | None:
+    path = EXP / f"{name}.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def fmt_ci(run: dict) -> str:
+    lo, hi = run["macro_f1_ci95"]
+    return f"{run['macro_f1']:.3f} [{lo:.2f}, {hi:.2f}]"
+
+
+def runs_table(runs: dict, prefix_keys=("model", "features")) -> pd.DataFrame:
+    rows = []
+    for key, r in runs.items():
+        parts = key.split("|")
+        row = dict(zip(prefix_keys, parts))
+        row.update({
+            "accuracy": r["accuracy"], "macro_precision": r["macro_precision"], "macro_recall": r["macro_recall"],
+            "macro_f1": r["macro_f1"],
+            "macro_f1_ci95": f"[{r['macro_f1_ci95'][0]:.2f}, {r['macro_f1_ci95'][1]:.2f}]" if "macro_f1_ci95" in r else "",
+            "n": r["n"],
+        })
+        for label, pc in r["per_class"].items():
+            row[f"f1_{label}"] = pc["f1"]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def save_table(frame: pd.DataFrame, name: str) -> str:
+    TAB.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(TAB / f"{name}.csv", index=False)
+    return frame.to_markdown(index=False, floatfmt=".3f")
+
+
+def bar_feature_model(block: dict, title: str, path: Path) -> None:
+    runs = block["runs"]
+    models = ["logreg", "svm", "random_forest"]
+    feats = ["mfcc", "prosody", "mfcc_prosody"]
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    width = 0.2
+    x = np.arange(len(feats) + 1)
+    for i, m in enumerate(models):
+        vals = [runs.get(f"{m}|{f}") for f in feats]
+        ys = [v["macro_f1"] if v else np.nan for v in vals]
+        err = np.array([[v["macro_f1"] - v["macro_f1_ci95"][0], v["macro_f1_ci95"][1] - v["macro_f1"]] if v else [0, 0]
+                        for v in vals]).T
+        ax.bar(x[:-1] + (i - 1) * width, ys, width * 0.92, color=MODEL_COLOURS[m], label=MODEL_NAMES[m],
+               yerr=err, ecolor="#555555", capsize=2, error_kw={"lw": 0.8})
+    cnn = runs.get("cnn|log_mel")
+    if cnn:
+        ax.bar(x[-1], cnn["macro_f1"], width * 0.92, color=MODEL_COLOURS["cnn"], label=MODEL_NAMES["cnn"],
+               yerr=[[cnn["macro_f1"] - cnn["macro_f1_ci95"][0]], [cnn["macro_f1_ci95"][1] - cnn["macro_f1"]]],
+               ecolor="#555555", capsize=2, error_kw={"lw": 0.8})
+    maj = runs.get("majority|mfcc_prosody")
+    if maj:
+        ax.axhline(maj["macro_f1"], color=MUTED, ls="--", lw=1, label="Majority-class baseline")
+    ax.set_xticks(x, [FEATURE_NAMES[f] for f in feats] + ["log-Mel spectrogram"])
+    ax.set_ylabel("macro-F1 (95% CI, speaker bootstrap)")
+    ax.set_ylim(0, 1)
+    ax.yaxis.grid(True, color=GRID)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, ncol=3, fontsize=8, loc="upper left")
+    ax.set_title(title, loc="left", fontsize=11, color=TEXT)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def confusion(ax, run: dict, title: str) -> None:
+    cm = np.array(run["confusion_matrix"], dtype=float)
+    labels = run["labels"]
+    norm = cm / np.maximum(cm.sum(1, keepdims=True), 1)
+    ax.imshow(norm, cmap="Blues", vmin=0, vmax=1)
+    for i in range(len(labels)):
+        for j in range(len(labels)):
+            ax.text(j, i, f"{int(cm[i, j])}\n{norm[i, j]:.0%}", ha="center", va="center", fontsize=8,
+                    color="white" if norm[i, j] > 0.55 else TEXT)
+    ax.set_xticks(range(len(labels)), labels, rotation=30)
+    ax.set_yticks(range(len(labels)), labels)
+    ax.set_xlabel("predicted")
+    ax.set_ylabel("true")
+    ax.set_title(title, fontsize=9, loc="left")
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+
+def main() -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
+    md = ["# Results", "", "Generated by `python src/make_figures.py` from `results/experiments/*.json`. "
+          "Macro-F1 intervals are 95% speaker-level bootstrap intervals.", ""]
+
+    we = load("within_english")
+    if we:
+        md += ["## 1. English, within language (RAVDESS, 6-fold speaker-independent CV)", ""]
+        for task in ["4class", "3class", "8class"]:
+            if task in we:
+                block = we[task]
+                tab = runs_table(block["runs"])
+                md += [f"### {task.replace('class', ' classes')}: {', '.join(block['labels'])} "
+                       f"({block['data']['clips']} clips, {block['data']['speakers']} speakers)", "",
+                       save_table(tab, f"within_english_{task}"), ""]
+        bar_feature_model(we["4class"], "English (RAVDESS), 4 emotions: feature set x model", FIG / "english_feature_model.png")
+        md += ["![](figures/english_feature_model.png)", ""]
+
+    wa = load("within_azerbaijani")
+    if wa:
+        md += [f"## 2. Azerbaijani, within language (leave-one-speaker-out, {wa['data']['clips']} clips, "
+               f"{wa['data']['speakers']} speakers)", "", save_table(runs_table(wa["runs"]), "within_azerbaijani"), "",
+               f"Clips per speaker: {wa['clips_per_speaker']}", ""]
+        bar_feature_model(wa, "Azerbaijani (Qaynana), 3 emotions: feature set x model", FIG / "azerbaijani_feature_model.png")
+        md += ["![](figures/azerbaijani_feature_model.png)", ""]
+
+    cl, cb = load("cross_language"), load("combined")
+    if cl and we and wa:
+        rows = []
+        for model in ["logreg", "svm", "random_forest", "cnn"]:
+            feat = "log_mel" if model == "cnn" else "mfcc_prosody"
+            en_en = we["3class"]["runs"].get(f"{model}|{feat}")
+            az_az = wa["runs"].get(f"{model}|{feat}")
+            en_az = cl["runs"].get(f"en_to_az|{model}|{feat}|none")
+            az_en = cl["runs"].get(f"az_to_en|{model}|{feat}|none")
+            en_az_n = cl["runs"].get(f"en_to_az|{model}|{feat}|corpus_norm")
+            az_en_n = cl["runs"].get(f"az_to_en|{model}|{feat}|corpus_norm")
+            comb_az = cb["runs"].get(f"test_az|{model}|{feat}|none") if cb else None
+            comb_az_n = cb["runs"].get(f"test_az|{model}|{feat}|corpus_norm") if cb else None
+            comb_en = cb["runs"].get(f"test_en|{model}|{feat}|none") if cb else None
+            f = lambda r: round(r["macro_f1"], 3) if r else None  # noqa: E731
+            rows.append({"model": MODEL_NAMES[model], "EN->EN": f(en_en), "AZ->AZ": f(az_az), "EN->AZ": f(en_az),
+                         "EN->AZ (corpus norm)": f(en_az_n), "AZ->EN": f(az_en), "AZ->EN (corpus norm)": f(az_en_n),
+                         "EN+AZ->AZ": f(comb_az), "EN+AZ->AZ (corpus norm)": f(comb_az_n), "EN+AZ->EN": f(comb_en)})
+        tab = pd.DataFrame(rows)
+        md += ["## 3. Cross-language and combined training (3 shared emotions, macro-F1)", "",
+               "Rows: model. Columns: training language -> test language. Within-language columns come from "
+               "experiments 1 and 2 (3-class runs).", "", save_table(tab, "cross_language_summary"), ""]
+        md += ["Full results with intervals:", "", save_table(runs_table(cl["runs"], ("direction", "model", "features", "norm")),
+                                                             "cross_language_full"), ""]
+        if cb:
+            md += [save_table(runs_table(cb["runs"], ("test", "model", "features", "setting")), "combined_full"), ""]
+        # grouped bars: one panel per test language, bars = models, groups = training condition
+        def get(r):
+            return (r["macro_f1"], r["macro_f1_ci95"]) if r else (np.nan, (np.nan, np.nan))
+        panels = {
+            "Test on Azerbaijani (42 clips, 5 speakers)": [
+                ("AZ only\n(LOSO)", lambda m, f: wa["runs"].get(f"{m}|{f}")),
+                ("EN only", lambda m, f: cl["runs"].get(f"en_to_az|{m}|{f}|none")),
+                ("EN only +\ncorpus norm", lambda m, f: cl["runs"].get(f"en_to_az|{m}|{f}|corpus_norm")),
+                ("EN + AZ\n(LOSO)", lambda m, f: cb["runs"].get(f"test_az|{m}|{f}|none") if cb else None),
+            ],
+            "Test on English (479 clips, 24 speakers)": [
+                ("EN only\n(6-fold)", lambda m, f: we["3class"]["runs"].get(f"{m}|{f}")),
+                ("AZ only", lambda m, f: cl["runs"].get(f"az_to_en|{m}|{f}|none")),
+                ("AZ only +\ncorpus norm", lambda m, f: cl["runs"].get(f"az_to_en|{m}|{f}|corpus_norm")),
+                ("EN + AZ\n(6-fold)", lambda m, f: cb["runs"].get(f"test_en|{m}|{f}|none") if cb else None),
+            ],
+        }
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+        models = ["logreg", "svm", "random_forest", "cnn"]
+        width = 0.19
+        for ax, (title, groups) in zip(axes, panels.items()):
+            for i, m in enumerate(models):
+                feat = "log_mel" if m == "cnn" else "mfcc_prosody"
+                vals = [get(fn(m, feat)) for _, fn in groups]
+                ys = np.array([v[0] for v in vals])
+                err = np.array([[v[0] - v[1][0], v[1][1] - v[0]] for v in vals]).T
+                xs = np.arange(len(groups)) + (i - 1.5) * width
+                ok = ~np.isnan(ys)
+                ax.bar(xs[ok], ys[ok], width * 0.9, color=MODEL_COLOURS[m], label=MODEL_NAMES[m],
+                       yerr=err[:, ok], ecolor="#555555", capsize=2, error_kw={"lw": 0.7})
+            ax.set_xticks(range(len(groups)), [g for g, _ in groups], fontsize=8)
+            ax.set_title(title, loc="left", fontsize=10)
+            ax.yaxis.grid(True, color=GRID)
+            ax.set_axisbelow(True)
+            ax.set_ylim(0, 1)
+        axes[0].set_ylabel("macro-F1, 3 emotions (95% CI)")
+        handles, names = axes[0].get_legend_handles_labels()
+        fig.legend(handles, names, frameon=False, fontsize=8, ncol=4, loc="lower center")
+        fig.tight_layout(rect=(0, 0.07, 1, 1))
+        fig.savefig(FIG / "cross_language_matrix.png")
+        plt.close(fig)
+        md += ["![](figures/cross_language_matrix.png)", ""]
+
+    nz = load("noise")
+    if nz:
+        models = ["logreg", "svm", "random_forest", "cnn"]
+        rows = []
+        for cond in ["clean"] + [f"{n}_{s}dB" for n in ["white", "film_background"] for s in [20, 10, 5, 0]]:
+            rows.append({"condition": cond, **{MODEL_NAMES[m]: round(nz["runs"][f"{cond}|{m}"]["macro_f1"], 3) for m in models}})
+        md += ["## 4. Noise robustness (English, 4 emotions, trained on clean audio)", "",
+               save_table(pd.DataFrame(rows), "noise"), ""]
+        fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
+        snrs = ["clean", 20, 10, 5, 0]
+        for ax, noise, name in zip(axes, ["white", "film_background"], ["White noise", "Film background (music, ambience)"]):
+            for m in models:
+                ys = [nz["runs"][f"clean|{m}"]["macro_f1"]] + [nz["runs"][f"{noise}_{s}dB|{m}"]["macro_f1"] for s in snrs[1:]]
+                ax.plot(range(len(snrs)), ys, marker="o", ms=5, lw=2, color=MODEL_COLOURS[m], label=MODEL_NAMES[m])
+            ax.axhline(0.25, color=MUTED, ls=":", lw=1)
+            ax.set_xticks(range(len(snrs)), ["clean", "20 dB", "10 dB", "5 dB", "0 dB"])
+            ax.set_xlabel("signal-to-noise ratio")
+            ax.set_title(name, loc="left", fontsize=10)
+            ax.yaxis.grid(True, color=GRID)
+        axes[0].set_ylabel("macro-F1")
+        axes[0].set_ylim(0, 0.8)
+        axes[1].text(4, 0.235, "uniform guessing", ha="right", va="top", fontsize=8, color=MUTED)
+        axes[1].legend(frameon=False, fontsize=8, loc="lower left")
+        fig.tight_layout()
+        fig.savefig(FIG / "noise_robustness.png")
+        plt.close(fig)
+        md += ["![](figures/noise_robustness.png)", ""]
+
+    ef = load("efficiency")
+    if ef:
+        rows = []
+        for name, m in ef["models"].items():
+            rows.append({"model": name, "file_kb": m["model_file_kb"], "parameters": m["parameters"],
+                         "train_s_full_data": round(m["train_seconds_full_data"], 1),
+                         "feature_ms": m["feature_ms_median"], "model_ms": m["model_ms_median"],
+                         "total_ms_median": m["total_ms_median"], "total_ms_p95": m["total_ms_p95"],
+                         "real_time_factor": m["real_time_factor"], "mem_after_load_mb": m["memory_after_load_mb"],
+                         "mem_peak_inference_mb": m["memory_peak_during_inference_mb"]})
+        md += ["## 5. Computational efficiency (CPU)", "", f"{ef['protocol']} CPU: {ef['cpu']} ({ef['cpu_count']} cores).", "",
+               save_table(pd.DataFrame(rows), "efficiency"), "",
+               "For random forests `parameters` counts tree nodes; for SVMs it counts support-vector values.", ""]
+
+    lc = load("learning_curve")
+    if lc:
+        fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.2), sharey=True)
+        for ax, key, xlabel in [(axes[0], "clips_per_class", "training clips per class"),
+                                (axes[1], "training_speakers", "training speakers (all their clips)")]:
+            xs = [int(k) for k in lc[key]]
+            ys = [lc[key][k]["mean"] for k in lc[key]]
+            sd = [lc[key][k]["std"] for k in lc[key]]
+            ax.errorbar(xs, ys, yerr=sd, marker="o", ms=5, lw=2, color=MODEL_COLOURS["logreg"], capsize=2)
+            ax.set_xscale("log", base=2)
+            ax.set_xticks(xs, [str(x) for x in xs])
+            ax.set_xlabel(xlabel)
+            ax.yaxis.grid(True, color=GRID)
+        axes[0].set_ylabel("macro-F1 (mean ± SD)")
+        axes[0].set_title("English, 3 emotions, logistic regression", loc="left", fontsize=10)
+        fig.tight_layout()
+        fig.savefig(FIG / "learning_curve.png")
+        plt.close(fig)
+        rows = [{"clips_per_class": k, "macro_f1_mean": round(v["mean"], 3), "sd": round(v["std"], 3)}
+                for k, v in lc["clips_per_class"].items()]
+        rows2 = [{"training_speakers": k, "macro_f1_mean": round(v["mean"], 3), "sd": round(v["std"], 3)}
+                 for k, v in lc["training_speakers"].items()]
+        md += ["## 6. Learning curves (how much data is needed)", "", lc["protocol"], "",
+               save_table(pd.DataFrame(rows), "learning_curve_clips"), "", save_table(pd.DataFrame(rows2), "learning_curve_speakers"),
+               "", "![](figures/learning_curve.png)", ""]
+
+    # confusion matrices of the main runs
+    panels = []
+    if we:
+        panels += [(we["4class"]["runs"]["svm|mfcc_prosody"], "English 4-class, SVM"),
+                   (we["4class"]["runs"]["cnn|log_mel"], "English 4-class, CNN")]
+    if wa:
+        panels.append((wa["runs"]["logreg|mfcc_prosody"], "Azerbaijani LOSO, LogReg"))
+    if cl:
+        panels.append((cl["runs"]["en_to_az|svm|mfcc_prosody|none"], "Train EN -> test AZ, SVM"))
+    if panels:
+        fig, axes = plt.subplots(1, len(panels), figsize=(3.2 * len(panels), 3.3))
+        for ax, (run, title) in zip(np.atleast_1d(axes), panels):
+            confusion(ax, run, title)
+        fig.tight_layout()
+        fig.savefig(FIG / "confusion_matrices.png")
+        plt.close(fig)
+        md += ["## 7. Confusion matrices", "", "Counts and row-normalised recall.", "", "![](figures/confusion_matrices.png)", ""]
+
+    (RES / "RESULTS.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()

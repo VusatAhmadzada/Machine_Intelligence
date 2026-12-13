@@ -1,0 +1,282 @@
+{
+  "english": {
+    "files_on_disk": 1440,
+    "clips_used": 1439,
+    "exact_duplicates_found": [
+      [
+        "03-01-03-01-02-01-07.wav",
+        "03-01-03-01-02-02-07.wav"
+      ]
+    ],
+    "duplicates_removed": [
+      "03-01-03-01-02-02-07.wav"
+    ],
+    "sample_rates": {
+      "48000": 1440
+    },
+    "channels": {
+      "1": 1435,
+      "2": 5
+    },
+    "speakers": 24,
+    "gender": {
+      "female": 12,
+      "male": 12
+    },
+    "labels": {
+      "calm": 192,
+      "sad": 192,
+      "angry": 192,
+      "fearful": 192,
+      "disgust": 192,
+      "surprised": 192,
+      "happy": 191,
+      "neutral": 96
+    },
+    "sentences": 2,
+    "duration_seconds": {
+      "min": 2.94,
+      "50%": 3.67,
+      "max": 5.27
+    },
+    "license": "CC BY-NC-SA 4.0 (Livingstone & Russo, 2018)",
+    "trimmed_audio_levels": {
+      "rms_dbfs_median": -37.088863372802734,
+      "rms_dbfs_p10_p90": [
+        -47.929630279541016,
+        -24.137191772460938
+      ],
+      "peak_median": 0.09698795527219772,
+      "clips_with_clipping_over_0.1pct": 0
+    }
+  },
+  "azerbaijani": {
+    "films": {
+      "Mehelle_2003_Film.wav": {
+        "minutes": 129.9,
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "Ogey_ana_1958.wav": {
+        "minutes": 81.0,
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "Qaynana_1978_filmi.wav": {
+        "minutes": 72.1,
+        "sample_rate": 48000,
+        "channels": 2
+      }
+    },
+    "candidate_manifests": {
+      "ogey_ana_all_annotation_manifest.csv": {
+        "candidates": 1178,
+        "reviewed": 0,
+        "kept": 0,
+        "excluded": 0,
+        "overlapping_candidates": 0,
+        "candidates_1_to_10_s": 776
+      },
+      "qaynana_all_annotation_manifest.csv": {
+        "candidates": 1085,
+        "reviewed": 100,
+        "kept": 48,
+        "excluded": 52,
+        "overlapping_candidates": 0,
+        "candidates_1_to_10_s": 688
+      }
+    },
+    "usable_clips": 45,
+    "labels": {
+      "neutral": 11,
+      "happy": 16,
+      "sad": 3,
+      "angry": 15
+    },
+    "speakers": {
+      "qaynana_1978__cennet_(mother_in_law)": 26,
+      "qaynana_1978__afet_(new_daughter_in_law)": 7,
+      "qaynana_1978__ilqar_(friend_of_ayaz)": 5,
+      "qaynana_1978__ayaz_(husband)": 2,
+      "qaynana_1978__eli_(nephew)": 2,
+      "qaynana_1978__sedaqet_(neighbor)": 2,
+      "qaynana_1978__sevda_(daughter_in_law)": 1
+    },
+    "label_by_speaker": {
+      "qaynana_1978__afet_(new_daughter_in_law)": {
+        "angry": 4,
+        "happy": 1,
+        "neutral": 2,
+        "sad": 0
+      },
+      "qaynana_1978__ayaz_(husband)": {
+        "angry": 0,
+        "happy": 1,
+        "neutral": 1,
+        "sad": 0
+      },
+      "qaynana_1978__cennet_(mother_in_law)": {
+        "angry": 11,
+        "happy": 9,
+        "neutral": 6,
+        "sad": 0
+      },
+      "qaynana_1978__eli_(nephew)": {
+        "angry": 0,
+        "happy": 1,
+        "neutral": 1,
+        "sad": 0
+      },
+      "qaynana_1978__ilqar_(friend_of_ayaz)": {
+        "angry": 0,
+        "happy": 4,
+        "neutral": 1,
+        "sad": 0
+      },
+      "qaynana_1978__sedaqet_(neighbor)": {
+        "angry": 0,
+        "happy": 0,
+        "neutral": 0,
+        "sad": 2
+      },
+      "qaynana_1978__sevda_(daughter_in_law)": {
+        "angry": 0,
+        "happy": 0,
+        "neutral": 0,
+        "sad": 1
+      }
+    },
+    "annotators": 1,
+    "segment_seconds": {
+      "min": 0.51,
+      "50%": 2.67,
+      "max": 11.1
+    },
+    "overlapping_labelled_segments": [],
+    "keep_rate_of_reviewed": 0.48,
+    "keep_rate_under_1s": 0.189,
+    "keep_rate_1s_and_longer": 0.651,
+    "notes_worth_checking": [
+      {
+        "segment_id": "qaynana_all_00001",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "angry",
+        "notes": "Thunder noises and then Cennet says \"I am not like other mother-in-laws\""
+      },
+      {
+        "segment_id": "qaynana_all_00109",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "angry",
+        "notes": "Cennet shouting at her daughter-in-law"
+      },
+      {
+        "segment_id": "qaynana_all_00175",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet discussing about her new daughter-in-law"
+      },
+      {
+        "segment_id": "qaynana_all_00240",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet talking and laughing"
+      },
+      {
+        "segment_id": "qaynana_all_00243",
+        "speaker_id_original": "Eli_(nephew)",
+        "label": "happy",
+        "notes": "Eli singing in a musical for Cennet, which is his aunt"
+      },
+      {
+        "segment_id": "qaynana_all_00378",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet in a musical section talking about her new daughter-in-law"
+      },
+      {
+        "segment_id": "qaynana_all_00617",
+        "speaker_id_original": "Sedaqet_(neighbor)",
+        "label": "sad",
+        "notes": "Sedaqet panicking and calling for Afet"
+      },
+      {
+        "segment_id": "qaynana_all_00747",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "neutral",
+        "notes": "Cennet conversing"
+      },
+      {
+        "segment_id": "qaynana_all_00838",
+        "speaker_id_original": "Afet_(new_daughter-in-law)",
+        "label": "angry",
+        "notes": "Afet shouting to Cennet"
+      },
+      {
+        "segment_id": "qaynana_all_01081",
+        "speaker_id_original": "Cennet_(mother-in-law)",
+        "label": "happy",
+        "notes": "Cennet missing his husband"
+      },
+      {
+        "segment_id": "qaynana_all_01085",
+        "speaker_id_original": "Ayaz_(husband)",
+        "label": "happy",
+        "notes": "Ayaz singing while playing piano in a musical scene"
+      }
+    ],
+    "permission": "Redistribution for this project confirmed by the repository maintainer (data/DATASET_RIGHTS.md); not an open licence.",
+    "trimmed_audio_levels": {
+      "rms_dbfs_median": -31.878835678100586,
+      "rms_dbfs_p10_p90": [
+        -38.37553787231445,
+        -30.109962463378906
+      ],
+      "peak_median": 0.1529732197523117,
+      "clips_with_clipping_over_0.1pct": 0
+    }
+  },
+  "splits": {
+    "english_folds": {
+      "0": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "1": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "2": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "3": {
+        "speakers": 4,
+        "clips": 111,
+        "female": 56
+      },
+      "4": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      },
+      "5": {
+        "speakers": 4,
+        "clips": 112,
+        "female": 56
+      }
+    },
+    "english_speakers_in_more_than_one_fold": 0,
+    "azerbaijani_protocol": "leave-one-speaker-out; each speaker is one fold by construction",
+    "speakers_shared_between_languages": [],
+    "clips_shared_between_languages": [],
+    "shared_emotion_categories": [
+      "neutral",
+      "happy",
+      "angry"
+    ],
+    "note": "'sad' (3 Azerbaijani clips, 2 speakers) and the RAVDESS-only classes are excluded from comparisons that involve Azerbaijani."
+  }
+}

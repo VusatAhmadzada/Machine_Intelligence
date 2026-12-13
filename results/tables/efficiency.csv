@@ -1,0 +1,7 @@
+model,file_kb,parameters,train_s_full_data,feature_ms,model_ms,total_ms_median,total_ms_p95,real_time_factor,mem_after_load_mb,mem_peak_inference_mb
+english4_logreg,8.7,724,0.2,15.1,0.36,15.47,22.79,0.008,14.5,22.8
+english4_svm,886.4,110355,0.9,15.1,1.07,16.18,23.81,0.0083,15.9,23.8
+english4_random_forest,7464.3,55198,12.4,18.59,43.05,62.83,76.47,0.0324,36.6,44.5
+bilingual3_svm,676.5,84451,0.6,17.41,1.16,18.66,25.73,0.0096,15.7,23.7
+english4_cnn,251.7,60916,45.8,1.53,2.52,4.05,5.73,0.0021,22.1,45.5
+bilingual3_cnn,251.1,60787,29.2,1.31,2.12,3.41,4.83,0.0018,22.3,45.9

@@ -1,162 +1,200 @@
 # AI-Based Emotion Recognition in Azerbaijani and English Speech
 
-This project compares speech-emotion recognition in Azerbaijani and English.
-The first reproducible benchmark uses the RAVDESS English speech corpus and
-speaker-independent validation. The Azerbaijani side is added through a CSV
-manifest so that it can use a publicly available or explicitly licensed
-dataset without treating downloaded files as ground truth.
+ECE6210 Machine Intelligence · Group 3 · Dilara Imamverdiyeva, Vusat Ahmadzada, Habib Hasanov
 
-## Initial scope
+We classify the emotion in short speech clips (neutral, happy, sad, angry) and
+compare Azerbaijani and English: how well each language works on its own, how
+well a model trained on one language transfers to the other, and whether
+training on both helps. We compare classical models on hand-crafted features
+with a CNN on log-Mel spectrograms, test robustness to background noise, and
+measure CPU latency, memory and model size. A Streamlit demo classifies
+uploaded recordings and draws an emotion timeline for long audio.
 
-- **Main task:** classify each speech clip into a shared emotion category.
-- **Baseline:** MFCC and prosodic features with logistic regression and SVM.
-- **Primary metric:** macro-F1.
-- **Validation:** held-out speakers selected before feature extraction.
-- **Resource report:** model size, CPU inference time, and process memory.
-- **Escalation:** optional and only enabled with conversation-level labels.
+**Main results, final technical report and presentation outline:**
+[`results/RESULTS.md`](results/RESULTS.md) · [`docs/REPORT.md`](docs/REPORT.md) ·
+[`docs/PRESENTATION_OUTLINE.md`](docs/PRESENTATION_OUTLINE.md) ·
+[`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md)
 
-The repository intentionally does not generate escalation labels automatically
-from emotion predictions. Such labels would not be clinically or scientifically
-supported without a human-annotated conversation definition.
+## Data
 
-## Setup
+| | English | Azerbaijani |
+|---|---|---|
+| Source | RAVDESS speech, 24 professional actors | Dialogue from three Azerbaijani films |
+| Labels | 8 acted emotions (we use 4 shared ones) | Human annotation, one annotator so far |
+| Size used | 1,439 clips (one exact duplicate removed) | 45 labelled clips, 7 speakers, all from *Qaynana* (1978) |
+| Licence | CC BY-NC-SA 4.0 | Project-only permission, see [data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md) |
 
-Audio files are stored with Git LFS (about 3.8 GiB total). Install Git LFS
-before cloning, then retrieve the LFS objects after cloning:
+The Azerbaijani set is a small pilot: it is acted film dialogue, not call-centre
+speech, and one character supplies 26 of the 45 clips. All experiments keep
+speakers disjoint between training and test, and every Azerbaijani result is
+reported with a speaker-level confidence interval. See
+[`results/data_report.md`](results/data_report.md) for the full data checks and
+[Annotating more Azerbaijani data](#annotating-more-azerbaijani-data) for how
+to grow the set.
 
-```powershell
+## Installation
+
+Requires Python 3.10 or newer, Git LFS and about 5 GB of disk space.
+Commands are for macOS/Linux; on Windows use `py` and `.venv\Scripts\activate`.
+
+```bash
 git lfs install
 git clone https://github.com/VusatAhmadzada/Machine_Intelligence.git
 cd Machine_Intelligence
-git lfs pull
-```
-
-Public clones download the audio and count toward the repository owner's LFS
-bandwidth quota. See [dataset rights and attribution](data/DATASET_RIGHTS.md)
-before reusing any dataset.
-
-Open PowerShell in the cloned repository root (the folder containing
-`requirements.txt`), then run:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+git checkout project-completion
+git lfs pull                       # about 3.8 GB of audio
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
 pip install -r requirements.txt
-python -m ipykernel install --user --name emotion-project --display-name "Emotion Project"
 ```
 
-## Prepare and inspect the English benchmark
+On Apple Silicon `pip install -r requirements.txt` installs the CPU/MPS build
+of PyTorch; no GPU is needed.
 
-```powershell
-python src/download_ravdess.py
-python src/train.py --language english --ravdess-dir data/raw/ravdess
+## Running the project
+
+Run everything from the project root. Each step can be run on its own; trained
+models and results are already in the repository, so you can jump straight to
+the demo.
+
+```bash
+python src/prepare_azerbaijani.py      # clean Azerbaijani manifest from the annotations
+python src/validate_data.py            # data checks -> results/data_report.md
+python src/run_experiments.py          # all experiments + final models (~35 min on 2 CPU cores)
+python src/learning_curve.py           # how much data is needed (~1 min)
+python src/make_figures.py             # tables and figures -> results/RESULTS.md
+pytest                                 # automated tests (~30 s)
 ```
 
-The RAVDESS archive and extracted audio are included. The script extracts the
-existing archive. RAVDESS is released for non-commercial academic use under CC
-BY-NC-SA 4.0. Do not present it as a replacement for real Azerbaijani
-customer-service recordings.
+Run a subset of experiments with `--only`, for example
+`python src/run_experiments.py --only within_english noise`.
 
-## Azerbaijani movie-audio pilot
+### Optional: pretrained speech model (wav2vec 2.0 / HuBERT)
 
-The movie WAVs and annotation manifests are included using Git LFS:
+The experiment runner can use frozen embeddings from a self-supervised speech
+model with a logistic-regression classifier. It downloads the model from
+Hugging Face the first time (about 360 MB):
+
+```bash
+pip install transformers
+python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/wav2vec2-base
+python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/hubert-base-ls960
+```
+
+This was **not run** for the results in this repository: the build environment
+could not reach Hugging Face. The code path is tested with a randomly
+initialised model only.
+
+## Interactive demo
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+A browser tab opens. Then:
+
+1. Choose **Upload a file** (WAV, FLAC, OGG or MP3) or **Use an example**.
+2. Pick the **main model** in the sidebar. Use a `bilingual3` model for
+   Azerbaijani audio and an `english4` model for English.
+3. Listen to the audio, read the overall prediction and confidence bars,
+   and look at the **emotion timeline** for longer recordings.
+4. Open **Play a segment** to hear any segment and its prediction.
+5. Add models under **Compare with** to see where models agree.
+
+Example files are in `app/examples/`: four RAVDESS clips, a constructed English
+sequence (neutral → happy → angry clips from one actor, which the final models
+have seen in training), and a 60-second excerpt of *Məhəllə* (2003), a film not
+used for any label. The excerpt was chosen automatically by speech-detector
+coverage and was not reviewed by a person.
+
+The timeline can also be produced from the command line:
+
+```bash
+python src/timeline.py data/raw/azerbaijani/source/Mehelle_2003_Film.wav \
+    --start 990 --end 1050 --model bilingual3_svm --output timeline.png --csv timeline.csv
+```
+
+## Annotating more Azerbaijani data
+
+Six batches of 100 unreviewed speech segments (1–10 s, mixed from all three
+films) are in `data/processed/azerbaijani/annotation_batches/`.
+
+```bash
+streamlit run app/annotate_app.py
+```
+
+1. Pick a batch and type your annotator ID (`dilara`, `vusat`, `habib`).
+2. Listen, type the speaker's name once, then click the emotion — or an
+   exclusion reason. Every click is saved; you can stop at any time.
+3. A second team member labels the **same batch** without looking at the first
+   person's labels.
+4. Compare and merge:
+   ```bash
+   python src/annotation_agreement.py batch_01 dilara habib
+   python src/prepare_azerbaijani.py
+   python src/run_experiments.py
+   python src/make_figures.py
+   ```
+
+Only segments where both annotators chose the same emotion are used. The
+report explains how many batches are needed and why; see the
+*Data requirements* section of [`docs/REPORT.md`](docs/REPORT.md).
+The original notebooks (`notebooks/Annotate_*.ipynb`) still work.
+
+## Project layout
 
 ```text
-data/raw/azerbaijani/source/Qaynana_1978_filmi.wav
-data/raw/azerbaijani/source/Ogey_ana_1958.wav
-data/raw/azerbaijani/source/Mehelle_2003_Film.wav
+app/
+  streamlit_app.py           demo: upload, predict, timeline, compare models
+  annotate_app.py            annotation tool for Azerbaijani segments
+  examples/                  demo audio
+data/
+  raw/                       RAVDESS and the three films (Git LFS)
+  processed/azerbaijani/     VAD manifests, annotations, clean manifest, batches
+docs/                        report, presentation outline, requirements checklist
+notebooks/                   original annotation and RAVDESS notebooks
+results/
+  experiments/*.json         raw results of every experiment
+  tables/, figures/          generated tables and plots
+  models/                    final trained models used by the demo
+  RESULTS.md, data_report.md
+src/
+  datasets.py                loading, duplicate removal, speaker folds
+  features.py                MFCC, prosody and log-Mel features
+  models.py                  classical models with grouped tuning; log-Mel CNN
+  evaluation.py              metrics, speaker bootstrap CIs, noise mixing
+  run_experiments.py         all experiments and final models
+  learning_curve.py          data-requirement curves
+  efficiency_probe.py        latency / memory / size measurement
+  inference.py, timeline.py  prediction on new audio, emotion timeline
+  prepare_azerbaijani.py     clean manifest from human annotations
+  make_annotation_batches.py, annotation_agreement.py
+  validate_data.py, make_figures.py, pretrained.py
+  train.py, cross_language.py, segment_audio.py, ...   original pipeline (kept)
+tests/                       pytest suite
 ```
 
-See [data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md) for source permissions and
-reuse conditions. The Qaynana and Ogey Ana candidate manifests and Qaynana
-annotations are under `data/processed/azerbaijani/`.
+The original `train.py`, `cross_language.py` and `results_batch2*/` are kept
+for reference. `results_batch2/` used multi-speaker IDs as separate speakers
+(speaker leakage) and both folders evaluate on 9–11 clips, so their numbers
+are superseded by `results/`.
 
-For full manual review, movie-specific notebooks cover every VAD candidate:
+## Limitations
 
-```powershell
-jupyter notebook notebooks/Annotate_Qaynana_All_Segments.ipynb
-jupyter notebook notebooks/Annotate_Ogey_Ana_All_Segments.ipynb
-```
+- Azerbaijani results rest on 42 clips (3 emotions) from 5 speakers of one film
+  and one annotator; confidence intervals are wide.
+- Both corpora are acted. Nothing here is validated on real call-centre audio.
+- Escalation detection is future work: there are no conversation-level
+  escalation labels, so no escalation rule can be evaluated. The timeline shows
+  predicted emotion over time only.
+- The pretrained wav2vec 2.0 / HuBERT comparison is implemented but was not run.
 
-Qaynana's full manifest carries forward the 100 reviewed annotations. The
-notebooks write to separate movie-specific annotation CSVs. Ogey Ana currently
-has no saved labels. VAD candidates may be music or noise, so they must be
-listened to and reviewed; unreviewed candidates are not used by the supervised
-training pipeline.
+## Citation and licence
 
-Generate candidate speech timestamps and an annotation manifest:
+RAVDESS: Livingstone, S. R., and Russo, F. A. (2018). The Ryerson Audio-Visual
+Database of Emotional Speech and Song (RAVDESS). *PLOS ONE*, 13(5), e0196391.
+https://doi.org/10.1371/journal.pone.0196391 — CC BY-NC-SA 4.0.
 
-```powershell
-python src/segment_audio.py data/raw/azerbaijani/source/Qaynana_1978_filmi.wav
-```
-
-This writes `data/processed/azerbaijani/qaynana_segments.csv`. It stores
-timestamps pointing into the source WAV and does not create separate audio
-clips. By default it selects 300 time-spread candidates from all VAD regions;
-use `--max-segments 0` to include all regions. WebRTC VAD candidates are not
-verified speech or emotion labels. Review them and fill `speaker_id`,
-`label_annotator_1`, `label_annotator_2`, and the adjudicated `label`. See
-[ANNOTATION_GUIDE.md](ANNOTATION_GUIDE.md).
-
-You do not need to hand-edit all 300 rows. A 50-segment time-spread pilot and
-audio-player notebook are provided:
-
-```powershell
-python src/create_annotation_pilot.py
-jupyter notebook notebooks/Annotate_Qaynana_Pilot.ipynb
-```
-
-In the notebook, set `annotator_id` to your own short name. If working alone,
-one annotator is enough for the pilot; note this limitation in the report.
-Listen to each segment, assign a stable speaker ID when possible, choose a
-label, and review the segment. Changes are autosaved when you edit a field or
-move to another segment; **Save** is also available for an explicit save. The
-output is written to `data/processed/azerbaijani/labels_<annotator>.csv`.
-The notebook also displays a live table of all segments and their current
-saved labels below the audio player.
-To check your own
-consistency, optionally relabel a small random subset later without looking
-at your first labels.
-
-The manifest's `filepath` is just `Qaynana_1978_filmi.wav`; the loader resolves
-the basename from `data/raw/azerbaijani/source/`.
-
-Train after labels and speaker IDs are reviewed:
-
-```powershell
-python src/train.py --language azerbaijani --manifest data/processed/azerbaijani/labels_annotator_1.csv
-```
-
-Replace `annotator_1` with the annotator ID used for your CSV.
-
-After both datasets have reviewed labels, run cross-language evaluation in
-both directions:
-
-```powershell
-python src/cross_language.py --source english --target azerbaijani
-python src/cross_language.py --source azerbaijani --target english
-```
-
-The runner evaluates only emotion labels present in both datasets and reports
-per-class metrics and confusion matrices. It does not tune on the target
-language.
-
-For another Azerbaijani corpus, create a CSV with `filepath`, `label`, and
-`speaker_id`. Segment-level manifests can also provide `start_seconds` and
-`end_seconds`; both columns are required together. Blank labels are ignored.
-
-RAVDESS has eight emotion classes, while the current Azerbaijani annotation
-pilot uses four (`neutral`, `happy`, `sad`, `angry`). Cross-language evaluation
-uses only labels present in both datasets. The Azerbaijani `unclear` selection
-excludes a segment; it is not an emotion class.
-
-RAVDESS labels:
-
-```text
-neutral, calm, happy, sad, angry, fearful, disgust, surprised
-```
-
-These are acted performances. Do not present results from this pilot as
-performance on natural customer-service conversations.
-
+Azerbaijani film audio and annotations: see
+[data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md).

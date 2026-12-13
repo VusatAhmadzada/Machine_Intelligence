@@ -1,0 +1,53 @@
+{
+  "english4_logreg": {
+    "path": "results/models/english4_logreg.joblib",
+    "train_seconds": 0.1716966699996192,
+    "params": {
+      "clf__C": 0.01
+    },
+    "kind": "classical",
+    "n_train": 671
+  },
+  "english4_svm": {
+    "path": "results/models/english4_svm.joblib",
+    "train_seconds": 0.879908167999929,
+    "params": {
+      "clf__estimator__C": 1.0
+    },
+    "kind": "classical",
+    "n_train": 671
+  },
+  "english4_random_forest": {
+    "path": "results/models/english4_random_forest.joblib",
+    "train_seconds": 12.437596472999758,
+    "params": {
+      "max_features": 0.3,
+      "min_samples_leaf": 1
+    },
+    "kind": "classical",
+    "n_train": 671
+  },
+  "bilingual3_svm": {
+    "path": "results/models/bilingual3_svm.joblib",
+    "train_seconds": 0.5749926879998384,
+    "params": {
+      "clf__estimator__C": 1.0
+    },
+    "kind": "classical",
+    "n_train": 521
+  },
+  "english4_cnn": {
+    "path": "results/models/english4_cnn.joblib",
+    "train_seconds": 45.769917021999845,
+    "epochs": 16,
+    "kind": "cnn",
+    "n_train": 671
+  },
+  "bilingual3_cnn": {
+    "path": "results/models/bilingual3_cnn.joblib",
+    "train_seconds": 29.245347852999657,
+    "epochs": 12,
+    "kind": "cnn",
+    "n_train": 521
+  }
+}
