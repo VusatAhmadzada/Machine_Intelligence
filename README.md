@@ -9,19 +9,21 @@ Dilara Imamverdiyeva, Habib Hasanov and Vusat Ahmadzada.
 
 ## Overview
 
-Speech emotion recognition is well studied for English but has very little
-data or published work for Azerbaijani. We ask two questions:
+**Research question:** how well do classical and deep-learning models
+recognise four emotions (neutral, happy, sad, angry) in English and Azerbaijani
+speech, and how well do they transfer between the two languages?
 
-1. How well do standard speech emotion models recognise four emotions
-   (neutral, happy, sad, angry) in each language when tested on unseen
-   speakers or unseen films?
-2. How well does a model trained on one language transfer to the other?
+Speech emotion recognition is well studied for English, but Azerbaijani has no
+public emotion dataset. We compare:
+- three classical models on hand-crafted acoustic features;
+- a small CNN on log-Mel spectrograms.
 
-We compare classical models on hand-crafted acoustic features with a small
-CNN on log-Mel spectrograms. Evaluation uses speaker-independent and
-film-independent splits, and every result reports a 95% bootstrap interval.
-A Streamlit app shows the trained models on uploaded audio and draws an
-emotion timeline for longer recordings.
+Each model is tested within each language, across languages in both directions,
+and with both languages combined. Test speakers are always unseen: English
+folds hold out actors, Azerbaijani folds hold out whole films. Every result
+reports a 95% bootstrap interval. We also measure noise robustness and CPU
+cost. A Streamlit application applies the trained models to new recordings and
+draws an emotion timeline.
 
 ## Data
 
@@ -80,23 +82,26 @@ Macro-F1 for 4 emotions. Uniform guessing gives about 0.25.
 | Azerbaijani, unseen film | Random forest, MFCC | 0.315 [0.26, 0.36] |
 | English to Azerbaijani | Random forest | 0.252 |
 | English to Azerbaijani, per-corpus normalisation | Logistic regression | 0.320 [0.27, 0.35] |
+| Azerbaijani to English, per-corpus normalisation | Random forest | 0.439 [0.41, 0.46] |
 | English + Azerbaijani to Azerbaijani, normalised | Logistic regression | 0.344 [0.31, 0.38] |
 
-- **English vs Azerbaijani.** On English, the classical models and the CNN
-  clearly beat the majority baseline (0.111). On unseen Azerbaijani films,
-  every model is only slightly above guessing. In the film clips the four
-  classes differ much less in pitch, energy and spectral shape than in RAVDESS.
-- **Cross-language transfer.** Direct transfer from English to Azerbaijani
-  fails. Normalising each corpus separately recovers part of the gap, which
-  points to a corpus-level shift (recording, mixing, speaking style) rather
-  than language alone.
+- **English vs Azerbaijani.** On English, all models clearly beat the
+  majority baseline (0.111). On unseen Azerbaijani films, every model is only
+  slightly above guessing. In the film clips the four classes differ much less
+  in pitch and spectral shape than in RAVDESS.
+- **Cross-language transfer.** Direct transfer fails in both directions.
+  Normalising each corpus separately recovers part of the gap: Azerbaijani to
+  English rises from at most 0.26 to 0.439. This points to differences between
+  the corpora (recording, mixing, speaking style) rather than language alone.
 - **Noise.** The CNN is the most robust to added noise: at 20 dB white noise
   it scores 0.499, against 0.11-0.31 for the classical models.
-- **Speed.** All models run more than 30 times faster than real time on a
-  laptop CPU. The CNN takes 4 ms per clip; logistic regression takes 16 ms,
-  mostly spent on pitch extraction.
+- **Speed.** All models run at least 32 times faster than real time on a
+  CPU. The CNN takes 4.1 ms per clip, and logistic regression takes 15.9 ms,
+  most of it spent on feature extraction.
 
-All tables and figures are in [`results/RESULTS.md`](results/RESULTS.md).
+All tables and figures are in [`results/RESULTS.md`](results/RESULTS.md). The
+raw outputs (metrics, confusion matrices, intervals) are in
+`results/experiments/*.json`.
 
 ## Repository structure
 
@@ -104,7 +109,11 @@ All tables and figures are in [`results/RESULTS.md`](results/RESULTS.md).
 app/                 Streamlit demo (streamlit_app.py), annotation app, example audio
 src/                 data loading, features, models, experiments, figures, tools
   run_experiments.py   all experiments and final models
+  learning_curve.py    English learning curves
   make_figures.py      tables, figures and results/RESULTS.md
+  supporting_stats.py  supporting statistics and leakage checks
+  report_numbers.py    numbers used by the report and slides
+  verify_deliverables.py  checks every number in report, slides, script, README
   timeline.py          emotion timeline for a long recording
   import_ada_clips.py  validation and import of the private ADA clips
 tests/               pytest suite
@@ -112,8 +121,9 @@ notebooks/           annotation notebooks used to label Qaynana
 data/raw/            RAVDESS and three films (Git LFS)
 data/processed/      segment manifests and the clean Azerbaijani manifest
 results/             experiments (JSON), trained models, figures, tables, data report
-report/              final report (PDF and LaTeX source)
-presentation/        slides (PPTX and PDF) and speaking script
+report/              final report (PDF, LaTeX source, generated numbers.tex)
+presentation/        slides (PPTX, PDF, build script) and speaking script
+update_deliverables.sh  regenerate figures, numbers, report and slides, then verify
 docs/                ADA dataset notes, annotation guide, local setup guide, earlier milestones
 ```
 
@@ -149,7 +159,7 @@ A step-by-step guide for macOS, with expected output and common errors, is in
 | Task | Needs Git LFS audio | Needs private ADA files |
 |---|---|---|
 | Streamlit demo with saved models and example clips | No | No |
-| Automated tests | No (3 tests skip) | No (2 tests skip) |
+| Automated tests | No (1 test skips) | No (2 tests skip) |
 | English experiments, noise, learning curves, efficiency | Yes | No |
 | Azerbaijani, cross-language and combined experiments; retraining the bilingual models | Yes | Yes |
 
@@ -193,18 +203,22 @@ python learning_curve.py
 python make_figures.py
 ```
 
-The full run includes the Azerbaijani, cross-language and combined experiments
-and the final models. It needs the private ADA files; see
+The full run adds the Azerbaijani, cross-language and combined experiments
+and retrains the final models. It needs the private ADA files; see
 [`docs/ADA_DATASET.md`](docs/ADA_DATASET.md):
 
 ```bash
 python src/prepare_azerbaijani.py
 python src/validate_data.py
-cd src && python run_experiments.py && python learning_curve.py && python make_figures.py
+cd src && python run_experiments.py && python learning_curve.py && cd ..
+bash update_deliverables.sh
 ```
 
-The full run takes about 90 minutes on 2 CPU cores. Seeds are fixed, and
-rerunning reproduces the stored results.
+The full run takes one to two hours on a laptop, depending on the machine.
+Seeds are fixed. `update_deliverables.sh` regenerates the figures, tables,
+supporting statistics and the numbers in the report and slides. It then runs
+`src/verify_deliverables.py`, which checks that every number in the report,
+slides, speaking script and this README matches the experiment outputs.
 
 ## Limitations
 

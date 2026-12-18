@@ -16,5 +16,6 @@ ipywidgets>=8.0        # annotation notebooks
 nbformat>=5.9
 requests>=2.31         # optional RAVDESS download
 pytest>=8.0
+python-pptx>=1.0       # number check of the slides (verify_deliverables.py)
 # optional: jupyter (to open the annotation notebooks)
 # optional: transformers>=4.36 (pretrained wav2vec 2.0 / HuBERT experiment, not part of the reported results)

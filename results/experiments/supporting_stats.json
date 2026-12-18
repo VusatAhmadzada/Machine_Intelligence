@@ -1,0 +1,123 @@
+{
+  "class_mean_ranges": {
+    "ravdess": {
+      "pitch_semitones": {
+        "by_label": {
+          "neutral": 8.209,
+          "happy": 13.716,
+          "sad": 10.799,
+          "angry": 14.304
+        },
+        "min": 8.209,
+        "max": 14.304,
+        "span": 6.094
+      },
+      "log_energy": {
+        "by_label": {
+          "neutral": -5.485,
+          "happy": -4.372,
+          "sad": -5.52,
+          "angry": -3.808
+        },
+        "min": -5.52,
+        "max": -3.808,
+        "span": 1.712
+      },
+      "centroid_khz": {
+        "by_label": {
+          "neutral": 1.595,
+          "happy": 1.838,
+          "sad": 1.757,
+          "angry": 2.049
+        },
+        "min": 1.595,
+        "max": 2.049,
+        "span": 0.454
+      }
+    },
+    "ada_films": {
+      "pitch_semitones": {
+        "by_label": {
+          "neutral": 11.642,
+          "happy": 13.414,
+          "sad": 11.518,
+          "angry": 13.039
+        },
+        "min": 11.518,
+        "max": 13.414,
+        "span": 1.895
+      },
+      "log_energy": {
+        "by_label": {
+          "neutral": -3.687,
+          "happy": -3.514,
+          "sad": -3.726,
+          "angry": -3.469
+        },
+        "min": -3.726,
+        "max": -3.469,
+        "span": 0.257
+      },
+      "centroid_khz": {
+        "by_label": {
+          "neutral": 1.936,
+          "happy": 2.028,
+          "sad": 2.039,
+          "angry": 1.994
+        },
+        "min": 1.936,
+        "max": 2.039,
+        "span": 0.104
+      }
+    }
+  },
+  "chance_macro_f1": {
+    "english_4class": 0.245,
+    "azerbaijani_4class": 0.25
+  },
+  "en_to_az_predicted_sad_share": {
+    "logreg": 0.785,
+    "svm": 0.789
+  },
+  "az_rf_mfcc_confusions": {
+    "happy_as_angry": 0.322,
+    "angry_as_happy": 0.348,
+    "sad_as_neutral": 0.347
+  },
+  "clips_per_film": {
+    "min": 4,
+    "max": 52,
+    "films_missing_an_emotion": {
+      "film_basabas": [
+        "happy"
+      ],
+      "film_kazbek_qutusu": [
+        "sad"
+      ]
+    }
+  },
+  "leakage_checks": {
+    "english_speaker_in_one_fold_only": true,
+    "english_folds": 6,
+    "azerbaijani_film_groups": 14,
+    "azerbaijani_film_in_one_group_only": true,
+    "films_shared_by_ada_and_own_annotations": [],
+    "speakers_shared_between_languages": [],
+    "duplicate_clip_ids": 0
+  },
+  "pilot_result": {
+    "commit": "1b56327",
+    "task": "3 classes, leave-one-speaker-out within Qaynana",
+    "clips": 42,
+    "macro_f1": 0.569,
+    "macro_f1_ci95": [
+      0.45,
+      0.78
+    ]
+  },
+  "ada_length_match": {
+    "clips": 400,
+    "max_abs_diff_s": 0.001,
+    "share_within_10ms_if_randomly_paired": 0.0063
+  }
+}

@@ -17,3 +17,5 @@ report/*.aux
 report/*.log
 report/*.out
 .venv/
+presentation/node_modules/
+presentation/package*.json
