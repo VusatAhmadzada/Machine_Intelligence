@@ -1,7 +1,7 @@
 """Load the English (RAVDESS) and Azerbaijani (film) clip tables and their audio."""
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 
 import librosa
@@ -10,7 +10,6 @@ import pandas as pd
 import soundfile as sf
 
 from ravdess import parse_ravdess_filename
-from train import resolve_manifest_filepath
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_RATE = 16000
@@ -57,6 +56,39 @@ def load_english(root: Path = DEFAULT_RAVDESS_DIR, labels: list[str] | None = No
     return frame.reset_index(drop=True)
 
 
+def resolve_manifest_filepath(
+    value: str,
+    manifest_path: Path,
+    language: str,
+    project_root: Path | None = None,
+) -> str:
+    # Paths written on Windows (C:\...\movie.wav) are reduced to the file name.
+    if "\\" in value or (len(value) > 1 and value[1] == ":"):
+        value = PureWindowsPath(value).name
+    audio_path = Path(value)
+    if audio_path.is_absolute():
+        if audio_path.exists():
+            return str(audio_path)
+        audio_path = Path(audio_path.name)
+
+    manifest_relative_path = manifest_path.parent / audio_path
+    root = project_root or PROJECT_ROOT
+    if manifest_relative_path.exists():
+        return str(manifest_relative_path)
+    if audio_path.name != str(audio_path):
+        # a relative path with folders: try it from the project root too
+        if (root / audio_path).exists():
+            return str(root / audio_path)
+        return str(manifest_relative_path)
+
+    source_relative_path = (
+        root / "data" / "raw" / language / "source" / audio_path.name
+    )
+    if source_relative_path.exists():
+        return str(source_relative_path)
+    return str(manifest_relative_path)
+
+
 def film_group(title: str) -> str:
     text = re.sub(r"\(.*?\)", "", str(title).lower())
     return "film_" + re.sub(r"[^a-z0-9]+", "_", text).strip("_")
@@ -68,7 +100,7 @@ def load_azerbaijani(manifest: Path | None = None, labels: list[str] | None = No
 
     By default this is the local manifest that includes the ADA film clips
     (``speaker_id`` starting with ``film_``). Neither their labels nor their
-    audio are in the repository; see docs/EXTERNAL_DATASET_ADA_2023.md.
+    audio are in the repository; see docs/ADA_DATASET.md.
     ``include_ada=False`` loads the project's own annotations only.
     """
     if manifest is None:
@@ -76,7 +108,7 @@ def load_azerbaijani(manifest: Path | None = None, labels: list[str] | None = No
             raise FileNotFoundError(
                 f"{FULL_AZ_MANIFEST.name} not found. The ADA clips and labels are not published: run "
                 "`python src/import_ada_clips.py ...` and `python src/prepare_azerbaijani.py` with the team's "
-                "private files (docs/EXTERNAL_DATASET_ADA_2023.md), or call load_azerbaijani(include_ada=False)."
+                "private files (docs/ADA_DATASET.md), or call load_azerbaijani(include_ada=False)."
             )
         manifest = FULL_AZ_MANIFEST if include_ada else DEFAULT_AZ_MANIFEST
     manifest = Path(manifest)
@@ -102,7 +134,7 @@ def load_azerbaijani(manifest: Path | None = None, labels: list[str] | None = No
         if missing:
             raise FileNotFoundError(
                 f"{len(missing)} ADA clip files are missing (e.g. {missing[0]}). The ADA audio is not "
-                "redistributed: put the clips in data/raw/azerbaijani/ada_clips/ (docs/EXTERNAL_DATASET_ADA_2023.md) "
+                "redistributed: put the clips in data/raw/azerbaijani/ada_clips/ (docs/ADA_DATASET.md) "
                 "or call load_azerbaijani(include_ada=False)."
             )
     if labels is not None:

@@ -7,10 +7,8 @@ import zipfile
 import requests
 
 
-URL = (
-    "https://huggingface.co/datasets/jiwaz123/Speech-emotion-english/"
-    "resolve/main/Audio_Speech_Actors_01-24.zip"
-)
+# official RAVDESS release (Zenodo record 1188976), speech audio only
+URL = "https://zenodo.org/records/1188976/files/Audio_Speech_Actors_01-24.zip?download=1"
 
 
 def download(url: str, destination: Path) -> None:

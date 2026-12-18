@@ -8,7 +8,7 @@ import pandas as pd
 import soundfile as sf
 from IPython.display import Audio, clear_output, display
 
-from train import resolve_manifest_filepath
+from datasets import resolve_manifest_filepath
 
 
 EMOTION_OPTIONS = [

@@ -40,11 +40,6 @@ def load(name: str) -> dict | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def fmt_ci(run: dict) -> str:
-    lo, hi = run["macro_f1_ci95"]
-    return f"{run['macro_f1']:.3f} [{lo:.2f}, {hi:.2f}]"
-
-
 def runs_table(runs: dict, prefix_keys=("model", "features")) -> pd.DataFrame:
     rows = []
     for key, r in runs.items():

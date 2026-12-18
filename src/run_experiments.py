@@ -568,10 +568,12 @@ def main() -> None:
                                             "noise", "final_models", "efficiency"}
     start = time.time()
     en = Corpus("en", load_english())
-    az = Corpus("az", load_azerbaijani())
-    print(f"English: {len(en.frame)} clips, {en.frame.speaker_id.nunique()} speakers; "
-          f"Azerbaijani: {len(az.frame)} clips, {az.frame.group_id.nunique()} films")
-    pre = pretrained_features(args.pretrained, [en, az]) if args.pretrained else {}
+    print(f"English: {len(en.frame)} clips, {en.frame.speaker_id.nunique()} speakers")
+    az = None
+    if run & {"within_azerbaijani", "cross_language", "combined", "final_models"}:
+        az = Corpus("az", load_azerbaijani())  # needs the private ADA files
+        print(f"Azerbaijani: {len(az.frame)} clips, {az.frame.group_id.nunique()} films")
+    pre = pretrained_features(args.pretrained, [c for c in (en, az) if c]) if args.pretrained else {}
 
     fold_models = None
     if "within_english" in run or "noise" in run:
