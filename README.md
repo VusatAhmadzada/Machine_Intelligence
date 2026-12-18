@@ -5,7 +5,7 @@ Dilara Imamverdiyeva, Habib Hasanov and Vusat Ahmadzada.
 
 - Final report: [`report/final_report.pdf`](report/final_report.pdf)
 - Slides: [`presentation/slides.pdf`](presentation/slides.pdf)
-- Recorded presentation: **link will be added here after upload**
+- Recorded presentation: [https://youtu.be/7fGoQhg9l-w](https://youtu.be/7fGoQhg9l-w)
 
 ## Overview
 
@@ -239,7 +239,7 @@ slides, speaking script and this README matches the experiment outputs.
 
 ## Recorded presentation
 
-Video link: _to be added after upload_.
+Video link: [https://youtu.be/7fGoQhg9l-w](https://youtu.be/7fGoQhg9l-w).
 
 ## AI use disclosure
 
