@@ -22,7 +22,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from datasets import load_audio  # noqa: E402
-from train import resolve_manifest_filepath  # noqa: E402
+from datasets import resolve_manifest_filepath  # noqa: E402
 
 BATCHES = ROOT / "data/processed/azerbaijani/annotation_batches"
 OUT = ROOT / "data/processed/azerbaijani/annotations"
@@ -40,7 +40,7 @@ if not batches:
 
 with st.sidebar:
     batch_path = st.selectbox("Batch", batches, format_func=lambda p: p.stem)
-    annotator = st.text_input("Your annotator ID (e.g. dilara, habib, vusat)").strip().lower()
+    annotator = st.text_input("Your annotator ID (e.g. annotator_a)").strip().lower()
     st.markdown(
         "**Guide**\n\n"
         "- Label the *voice*, not the plot or the words.\n"

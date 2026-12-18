@@ -1,6 +1,6 @@
 """Compare two annotators on a batch and write the agreed labels.
 
-    python src/annotation_agreement.py batch_01 dilara habib
+    python src/annotation_agreement.py batch_01 annotator_a annotator_b
 
 Reports the share of segments both kept, Cohen's kappa on the emotion label
 (for segments both kept) and on the keep/exclude decision, and a confusion

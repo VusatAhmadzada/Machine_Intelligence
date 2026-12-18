@@ -1,237 +1,248 @@
 # AI-Based Emotion Recognition in Azerbaijani and English Speech
 
-ECE6210 Machine Intelligence · Group 3 · Dilara Imamverdiyeva, Vusat Ahmadzada, Habib Hasanov
+ECE6210 Machine Intelligence, Fall 2026, Group 3:
+Dilara Imamverdiyeva, Habib Hasanov and Vusat Ahmadzada.
 
-We classify the emotion in short speech clips (neutral, happy, sad, angry) and
-compare Azerbaijani and English: how well each language works on its own, how
-well a model trained on one language transfers to the other, and whether
-training on both helps. We compare classical models on hand-crafted features
-with a CNN on log-Mel spectrograms, test robustness to background noise, and
-measure CPU latency, memory and model size. A Streamlit demo classifies
-uploaded recordings and draws an emotion timeline for long audio.
+- Final report: [`report/final_report.pdf`](report/final_report.pdf)
+- Slides: [`presentation/slides.pdf`](presentation/slides.pdf)
+- Recorded presentation: **link will be added here after upload**
 
-**Main results, final technical report and presentation outline:**
-[`results/RESULTS.md`](results/RESULTS.md) · [`docs/REPORT.md`](docs/REPORT.md) ·
-[`docs/PRESENTATION_OUTLINE.md`](docs/PRESENTATION_OUTLINE.md) ·
-[`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md)
+## Overview
+
+Speech emotion recognition is well studied for English but has very little
+data or published work for Azerbaijani. We ask two questions:
+
+1. How well do standard speech emotion models recognise four emotions
+   (neutral, happy, sad, angry) in each language when tested on unseen
+   speakers or unseen films?
+2. How well does a model trained on one language transfer to the other?
+
+We compare classical models on hand-crafted acoustic features with a small
+CNN on log-Mel spectrograms. Evaluation uses speaker-independent and
+film-independent splits, and every result reports a 95% bootstrap interval.
+A Streamlit app shows the trained models on uploaded audio and draws an
+emotion timeline for longer recordings.
 
 ## Data
 
 | | English | Azerbaijani |
 |---|---|---|
-| Source | RAVDESS speech, 24 professional actors | Dialogue from 14 Azerbaijani films |
-| Labels | 8 acted emotions (we use 4) | Human annotation, one annotator per clip |
-| Size used | 1,439 clips (one exact duplicate removed) | 441 clips: 45 from *Qaynana* (1978, project annotations) + 396 from 13 films (ADA University annotations, Mammadli et al.) |
-| Per emotion | 96–192 per class | neutral 110, happy 115, sad 101, angry 115 |
-| Licence | CC BY-NC-SA 4.0 | Project-only permission, see [data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md); ADA audio not redistributed |
+| Source | RAVDESS (24 actors) | Dialogue from 14 Azerbaijani films |
+| Clips (4 emotions) | 671: neutral 96, happy 191, sad 192, angry 192 | 441: neutral 110, happy 115, sad 101, angry 115 |
+| Labels | Acted categories | One annotator per clip |
+| Evaluation groups | 24 actors (6 folds) | 14 films (leave-one-film-out) |
+| In this repository | Yes (Git LFS) | 45 *Qaynana* clips: yes. 396 ADA clips: no (private) |
 
-The Azerbaijani set is acted film dialogue, not call-centre speech. The ADA
-clips have no speaker IDs, so every Azerbaijani experiment holds out **whole
-films** (leave-one-film-out, 14 folds): no speaker, scene or recording is on
-both sides of a split. English experiments hold out whole actors. Every
-result has a 95% bootstrap interval over actors or films. See
-[`results/data_report.md`](results/data_report.md) for the data checks and
-[`docs/EXTERNAL_DATASET_ADA_2023.md`](docs/EXTERNAL_DATASET_ADA_2023.md) for how the ADA clips were selected
-and validated.
+- **Azerbaijani sources.** 45 clips come from *Qaynana* (1978), annotated by
+  the team. 396 clips come from 13 other films, annotated at ADA University by
+  Mammadli, Huseynova, Majid and Rustamov.
+- **ADA clips stay private.** The ADA clips have no speaker IDs, so every
+  Azerbaijani test fold holds out a whole film. We have permission to reuse
+  them, but not to publish them, so their audio and labels are not in this
+  repository. See [`docs/ADA_DATASET.md`](docs/ADA_DATASET.md) and
+  [`data/DATASET_RIGHTS.md`](data/DATASET_RIGHTS.md).
+- **Data checks.** `results/data_report.md` lists them, including one
+  duplicate RAVDESS file removed and the validation of the ADA clips.
 
-**The ADA audio and per-clip labels are not in this public repository**
-(reuse permission only). They are shared privately within the team: the
-selection list `ada_selection.csv` and the exported clips. To rerun the
-Azerbaijani experiments, run
-`python src/import_ada_clips.py <export folder> --chunks chunks_with_labels.csv --label-studio all_data.csv`
-and then `python src/prepare_azerbaijani.py`. Together they copy the clips to
-`data/raw/azerbaijani/ada_clips/`, rerun the checks and write the local manifest
-`azerbaijani_labels_clean_with_ada.csv`. All of these are git-ignored. Without them, everything else (English
-experiments, the demo with the saved models, the tests) still runs.
+## Methods
+
+- **Preprocessing:** 16 kHz mono, silence trimmed.
+- **Features:**
+  - MFCC statistics: 40 coefficients and their deltas (160 values).
+  - Prosody: pitch, energy, spectral shape and rate (20 values).
+  - Both combined (180 values).
+  - 64-band log-Mel spectrograms for the CNN.
+- **Models:**
+  - majority baseline;
+  - logistic regression, RBF SVM and random forest (scikit-learn);
+  - a 61k-parameter CNN (PyTorch, 4 convolutional blocks, SpecAugment,
+    early stopping).
+- **Protocol:**
+  - English: 6 speaker-independent folds.
+  - Azerbaijani: leave-one-film-out.
+  - Cross-language: train on all of one language, test on all of the other,
+    with and without per-corpus feature standardisation.
+  - Hyperparameters are chosen only inside training folds.
+- **Metrics:**
+  - macro-F1 (main), accuracy, precision, recall, per-class F1 and confusion
+    matrices;
+  - 95% bootstrap intervals over actors or films;
+  - training time, CPU latency, memory and model size.
+
+## Main results
+
+Macro-F1 for 4 emotions. Uniform guessing gives about 0.25.
+
+| Test | Best model | Macro-F1 [95% CI] |
+|---|---|---|
+| English, unseen actors | Random forest, MFCC + prosody | 0.636 [0.59, 0.67] |
+| English, unseen actors | CNN | 0.573 [0.54, 0.61] |
+| Azerbaijani, unseen film | Random forest, MFCC | 0.315 [0.26, 0.36] |
+| English to Azerbaijani | Random forest | 0.252 |
+| English to Azerbaijani, per-corpus normalisation | Logistic regression | 0.320 [0.27, 0.35] |
+| English + Azerbaijani to Azerbaijani, normalised | Logistic regression | 0.344 [0.31, 0.38] |
+
+- **English vs Azerbaijani.** On English, the classical models and the CNN
+  clearly beat the majority baseline (0.111). On unseen Azerbaijani films,
+  every model is only slightly above guessing. In the film clips the four
+  classes differ much less in pitch, energy and spectral shape than in RAVDESS.
+- **Cross-language transfer.** Direct transfer from English to Azerbaijani
+  fails. Normalising each corpus separately recovers part of the gap, which
+  points to a corpus-level shift (recording, mixing, speaking style) rather
+  than language alone.
+- **Noise.** The CNN is the most robust to added noise: at 20 dB white noise
+  it scores 0.499, against 0.11-0.31 for the classical models.
+- **Speed.** All models run more than 30 times faster than real time on a
+  laptop CPU. The CNN takes 4 ms per clip; logistic regression takes 16 ms,
+  mostly spent on pitch extraction.
+
+All tables and figures are in [`results/RESULTS.md`](results/RESULTS.md).
+
+## Repository structure
+
+```
+app/                 Streamlit demo (streamlit_app.py), annotation app, example audio
+src/                 data loading, features, models, experiments, figures, tools
+  run_experiments.py   all experiments and final models
+  make_figures.py      tables, figures and results/RESULTS.md
+  timeline.py          emotion timeline for a long recording
+  import_ada_clips.py  validation and import of the private ADA clips
+tests/               pytest suite
+notebooks/           annotation notebooks used to label Qaynana
+data/raw/            RAVDESS and three films (Git LFS)
+data/processed/      segment manifests and the clean Azerbaijani manifest
+results/             experiments (JSON), trained models, figures, tables, data report
+report/              final report (PDF and LaTeX source)
+presentation/        slides (PPTX and PDF) and speaking script
+docs/                ADA dataset notes, annotation guide, local setup guide, earlier milestones
+```
 
 ## Installation
 
-Requires Python 3.10 or newer, Git LFS and about 5 GB of disk space.
-Commands are for macOS/Linux; on Windows use `py` and `.venv\Scripts\activate`.
+Requirements:
+- Python 3.11-3.13;
+- Git, and Git LFS for the audio data;
+- about 4.5 GB of free disk space for the audio. The demo needs much less.
 
 ```bash
-git lfs install
 git clone https://github.com/VusatAhmadzada/Machine_Intelligence.git
 cd Machine_Intelligence
-git checkout project-completion
-git lfs pull                       # about 3.8 GB of audio
 python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-On Apple Silicon `pip install -r requirements.txt` installs the CPU/MPS build
-of PyTorch; no GPU is needed.
+To download the audio data (needed to rerun experiments, not for the demo):
+
+```bash
+git lfs install
+git lfs pull
+```
+
+A step-by-step guide for macOS, with expected output and common errors, is in
+[`docs/LOCAL_SETUP.md`](docs/LOCAL_SETUP.md).
 
 ## Running the project
 
-Run everything from the project root. Each step can be run on its own; trained
-models and results are already in the repository, so you can jump straight to
-the demo.
+### What runs from a fresh clone
 
-```bash
-python src/prepare_azerbaijani.py      # clean Azerbaijani manifest from the annotations
-python src/validate_data.py            # data checks -> results/data_report.md
-python src/run_experiments.py          # all experiments + final models (~90 min on 2 CPU cores)
-python src/learning_curve.py           # how much data is needed (~1 min)
-python src/make_figures.py             # tables and figures -> results/RESULTS.md
-pytest                                 # automated tests (~30 s)
-```
+| Task | Needs Git LFS audio | Needs private ADA files |
+|---|---|---|
+| Streamlit demo with saved models and example clips | No | No |
+| Automated tests | No (3 tests skip) | No (2 tests skip) |
+| English experiments, noise, learning curves, efficiency | Yes | No |
+| Azerbaijani, cross-language and combined experiments; retraining the bilingual models | Yes | Yes |
 
-Run a subset of experiments with `--only`, for example
-`python src/run_experiments.py --only within_english noise`.
-
-### Optional: pretrained speech model (wav2vec 2.0 / HuBERT)
-
-The experiment runner can use frozen embeddings from a self-supervised speech
-model with a logistic-regression classifier. It downloads the model from
-Hugging Face the first time (about 360 MB):
-
-```bash
-pip install transformers
-python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/wav2vec2-base
-python src/run_experiments.py --only within_english within_azerbaijani --pretrained facebook/hubert-base-ls960
-```
-
-This was **not run** for the results in this repository: the build environment
-could not reach Hugging Face. The code path is tested with a randomly
-initialised model only.
-
-## Interactive demo
+### Demo
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-A browser tab opens. Then:
+The app opens in the browser at http://localhost:8501.
+1. Choose an example clip or upload a WAV/MP3/FLAC file.
+2. Choose a model. Use `bilingual4_svm` for Azerbaijani and `english4_*` for
+   English.
+3. Read the predicted emotion and class probabilities, and, for longer audio,
+   the emotion timeline.
 
-1. Choose **Upload a file** (WAV, FLAC, OGG or MP3) or **Use an example**.
-2. Pick the **main model** in the sidebar. Use a `bilingual4` model for
-   Azerbaijani audio and an `english4` model for English.
-3. Listen to the audio, read the overall prediction and confidence bars,
-   and look at the **emotion timeline** for longer recordings.
-4. Open **Play a segment** to hear any segment and its prediction.
-5. Add models under **Compare with** to see where models agree.
-
-Example files are in `app/examples/`: four RAVDESS clips, a constructed English
-sequence (neutral → happy → angry clips from one actor, which the final models
-have seen in training), and a 60-second excerpt of *Məhəllə* (2003), a film not
-used for any label. The excerpt was chosen automatically by speech-detector
-coverage and was not reviewed by a person.
-
-The timeline can also be produced from the command line:
+Emotion timeline from the command line:
 
 ```bash
-python src/timeline.py data/raw/azerbaijani/source/Mehelle_2003_Film.wav \
-    --start 990 --end 1050 --model bilingual4_svm --output timeline.png --csv timeline.csv
+python src/timeline.py app/examples/azerbaijani_mehelle_2003_excerpt_16m30s.wav \
+    --model bilingual4_svm --output timeline.png
 ```
 
-## Annotating more Azerbaijani data
-
-Six batches of 100 unreviewed speech segments (1–10 s, mixed from all three
-films) are in `data/processed/azerbaijani/annotation_batches/`.
+### Tests
 
 ```bash
-streamlit run app/annotate_app.py
+pytest
 ```
 
-1. Pick a batch and type your annotator ID (`dilara`, `vusat`, `habib`).
-2. Listen, type the speaker's name once, then click the emotion — or an
-   exclusion reason. Every click is saved; you can stop at any time.
-3. A second team member labels the **same batch** without looking at the first
-   person's labels.
-4. Compare and merge:
-   ```bash
-   python src/annotation_agreement.py batch_01 dilara habib
-   python src/prepare_azerbaijani.py
-   python src/run_experiments.py
-   python src/make_figures.py
-   ```
+All 52 tests pass with the full data. Without Git LFS audio or the private
+ADA files, 1-3 tests are skipped and the rest pass.
 
-Only segments where both annotators chose the same emotion are used. The
-report explains how many batches are needed and why; see the
-*Data requirements* section of [`docs/REPORT.md`](docs/REPORT.md).
-The original notebooks (`notebooks/Annotate_*.ipynb`) still work.
+### Reproducing the experiments
 
-## ADA University film clips
-
-The 396 film clips come from the Azerbaijani speech-emotion annotations of
-Mammadli, Huseynova, Majid & Rustamov (ADA University, 2023; CSCI 2024,
-Springer 2025, https://doi.org/10.1007/978-3-031-95130-5_24). They are used
-for this project with the creators' permission. Only IDs, timestamps, labels
-and validation results are committed.
+After `git lfs pull`, run the English experiments:
 
 ```bash
-python src/extract_ada_clips.py --source ~/Downloads/ALL_VOICES     # copy the 400 selected clips (stdlib only)
-python src/import_ada_clips.py ADA_selected_clips \
-    --chunks chunks_with_labels.csv --label-studio all_data.csv        # validate and import
+cd src
+python run_experiments.py --only within_english noise efficiency
+python learning_curve.py
+python make_figures.py
 ```
 
-The importer checks checksums, labels against both original exports, length,
-loudness, clipping, speech content and duplicate audio. It excludes any clip
-that fails a check: 4 near-silent clips were excluded. Results are in
-`results/ada_validation.json` (per-clip details stay in the team's private files).
+The full run includes the Azerbaijani, cross-language and combined experiments
+and the final models. It needs the private ADA files; see
+[`docs/ADA_DATASET.md`](docs/ADA_DATASET.md):
 
-## Project layout
-
-```text
-app/
-  streamlit_app.py           demo: upload, predict, timeline, compare models
-  annotate_app.py            annotation tool for Azerbaijani segments
-  examples/                  demo audio
-data/
-  raw/                       RAVDESS and the three films (Git LFS); ada_clips/ is local only
-  processed/azerbaijani/     VAD manifests, annotations, clean manifest, batches,
-                             ADA selection rules (ada_selection/README.md)
-docs/                        report, presentation outline, requirements checklist
-notebooks/                   original annotation and RAVDESS notebooks
-results/
-  experiments/*.json         raw results of every experiment
-  tables/, figures/          generated tables and plots
-  models/                    final trained models used by the demo
-  RESULTS.md, data_report.md
-src/
-  datasets.py                loading, duplicate removal, speaker folds, film groups
-  features.py                MFCC, prosody and log-Mel features
-  models.py                  classical models with grouped tuning; log-Mel CNN
-  evaluation.py              metrics, speaker bootstrap CIs, noise mixing
-  run_experiments.py         all experiments and final models
-  learning_curve.py          data-requirement curves
-  efficiency_probe.py        latency / memory / size measurement
-  inference.py, timeline.py  prediction on new audio, emotion timeline
-  prepare_azerbaijani.py     clean manifest from human annotations
-  import_label_studio.py     import an external Label Studio export (with permission)
-  extract_ada_clips.py       copy the selected ADA clips from a local ALL_VOICES folder
-  import_ada_clips.py        validate the ADA clips and add them to the manifest
-  make_annotation_batches.py, annotation_agreement.py
-  validate_data.py, make_figures.py, pretrained.py
-  train.py, cross_language.py, segment_audio.py, ...   original pipeline (kept)
-tests/                       pytest suite
+```bash
+python src/prepare_azerbaijani.py
+python src/validate_data.py
+cd src && python run_experiments.py && python learning_curve.py && python make_figures.py
 ```
 
-The original `train.py`, `cross_language.py` and `results_batch2*/` are kept
-for reference. `results_batch2/` used multi-speaker IDs as separate speakers
-(speaker leakage) and both folders evaluate on 9–11 clips, so their numbers
-are superseded by `results/`.
+The full run takes about 90 minutes on 2 CPU cores. Seeds are fixed, and
+rerunning reproduces the stored results.
 
 ## Limitations
 
-- On an unseen Azerbaijani film, all models are only slightly above guessing
-  (best macro-F1 about 0.31–0.34 for 4 emotions; guessing gives 0.25), against
-  0.63 on English. The ADA clips have no speaker IDs (so we hold out whole
-  films) and single-annotator labels that we have not re-checked.
-- Both corpora are acted. Nothing here is validated on real call-centre audio.
-- Escalation detection is future work: there are no conversation-level
-  escalation labels, so no escalation rule can be evaluated. The timeline shows
-  predicted emotion over time only.
-- The pretrained wav2vec 2.0 / HuBERT comparison is implemented but was not run.
+- **Acted speech only.** RAVDESS uses two fixed sentences, and the film
+  clips are acted dialogue mixed with music and effects. We did not test
+  spontaneous or call-centre speech.
+- **Weak Azerbaijani labels.** Each Azerbaijani label comes from one
+  annotator, and the ADA clips have no speaker IDs. Label noise and
+  differences between films probably limit the Azerbaijani scores.
+- **Language is confounded.** Cross-language results mix language with
+  recording conditions, era and acting style.
+- **Narrow tuning.** The CNN is small and was not tuned beyond early
+  stopping.
+- **Not run:** the pretrained wav2vec 2.0 / HuBERT comparison
+  (`src/pretrained.py`) is implemented but was not run.
+- **Not implemented:** escalation detection, because no conversation-level
+  escalation labels exist.
 
-## Citation and licence
+## Recorded presentation
 
-RAVDESS: Livingstone, S. R., and Russo, F. A. (2018). The Ryerson Audio-Visual
-Database of Emotional Speech and Song (RAVDESS). *PLOS ONE*, 13(5), e0196391.
-https://doi.org/10.1371/journal.pone.0196391 — CC BY-NC-SA 4.0.
+Video link: _to be added after upload_.
 
-Azerbaijani film audio and annotations: see
-[data/DATASET_RIGHTS.md](data/DATASET_RIGHTS.md).
+## AI use disclosure
+
+We used Claude (Anthropic) throughout the project as a coding and writing
+assistant. It helped write and debug the data-processing, experiment and app
+code and the automated tests, and it helped draft the report and slides. The
+research question, the choice of datasets, the annotation of the *Qaynana*
+clips and the permission for the ADA data were handled by the team. We ran
+the experiments, checked the reported numbers against the outputs and
+reviewed all text before submission.
+
+## Data credits
+
+- **RAVDESS:** Livingstone and Russo (2018), CC BY-NC-SA 4.0.
+- **ADA University annotations:** Mammadli, Huseynova, Majid and Rustamov,
+  *Cross-Linguistic Speech Emotion Detection Using Convolutional Neural
+  Networks*, CSCI 2024, Springer, 2025. Used with permission and not
+  redistributed.
+- **Film audio:** rights remain with the owners. See
+  [`data/DATASET_RIGHTS.md`](data/DATASET_RIGHTS.md).

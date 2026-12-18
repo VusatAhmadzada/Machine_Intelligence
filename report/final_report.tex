@@ -1,0 +1,180 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=1.75cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx,booktabs,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{0pt}
+\graphicspath{{../results/figures/}}
+
+\title{\vspace{-1.2cm}\Large\bfseries AI-Based Emotion Recognition in Azerbaijani and English Speech}
+\author{Dilara Imamverdiyeva, Habib Hasanov, Vusat Ahmadzada\\
+\small ECE6210 Machine Intelligence, Fall 2026, Group 3\\
+\small \url{https://github.com/VusatAhmadzada/Machine_Intelligence}}
+\date{\vspace{-0.6cm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We study four-class speech emotion recognition (neutral, happy, sad, angry) in English and Azerbaijani, and how well models transfer between the two languages. English data comes from RAVDESS (671 clips, 24 actors); Azerbaijani data consists of 441 clips from 14 films, 396 of them from annotations made at ADA University. We compare logistic regression, an RBF SVM and a random forest on MFCC and prosodic features with a small CNN on log-Mel spectrograms, using speaker-independent folds for English and leave-one-film-out folds for Azerbaijani. On English, the best models reach a macro-F1 of 0.64. On unseen Azerbaijani films, every model stays close to chance (best 0.32; uniform guessing gives 0.25). Direct English-to-Azerbaijani transfer fails, while standardising each corpus separately raises it to 0.32, which suggests that corpus-level differences matter more than language alone. The CNN is the most robust model under noise and the fastest at inference (4\,ms per clip on a CPU).
+\end{abstract}
+
+\section{Introduction}
+Speech emotion recognition (SER) is usually developed and evaluated on English acted corpora. For Azerbaijani there is, to our knowledge, no public SER dataset, and only one closely related study~\cite{mammadli2025}. Our original motivation was customer-service audio in Azerbaijan, where conversations switch between Azerbaijani and English. Since no such recordings with emotion labels were available to us, we framed a narrower question that the available data can answer:
+
+\begin{enumerate}\itemsep0pt
+\item How well can standard SER models recognise four basic emotions in each language when tested on speakers or films not seen in training?
+\item Does a model trained on one language transfer to the other, and does adding English data help the smaller Azerbaijani set?
+\end{enumerate}
+
+We also measure noise robustness and CPU cost, because a deployed system would face background noise and would need to keep up with live audio. The contribution is an honest comparison under strict splits, not a new model.
+
+\section{Related Work}
+Classical SER represents an utterance by statistics of frame-level descriptors such as MFCCs, pitch and energy; the GeMAPS set~\cite{eyben2016} is a standard minimal version of this idea, and surveys~\cite{akcay2020} show that such features with SVMs or ensembles remain strong baselines on small corpora. CNNs on spectrograms learn the representation directly and benefit from augmentation such as SpecAugment~\cite{park2019}. Self-supervised encoders such as wav2vec~2.0~\cite{baevski2020} are the current standard but need far more computation.
+
+Cross-corpus SER is known to be hard: Schuller et al.~\cite{schuller2010} showed large drops when training and test corpora differ, and found that normalising features per corpus or per speaker recovers part of the loss. We use the same idea for cross-language transfer.
+
+The closest work is Mammadli et al.~\cite{mammadli2025}, who trained CNNs on MFCC features of Azerbaijani and English speech and reported that performance depends strongly on the language of the training data. We reuse 396 clips from their annotations with the creators' permission, but not their code or results. Our setup differs in two ways that affect comparability: we hold out whole films so that no speaker appears in both training and test data, and we report intervals over films rather than single scores. Their accuracies are therefore not directly comparable with ours.
+
+\section{Data and Preprocessing}
+\textbf{English.} RAVDESS~\cite{livingstone2018} contains 1,440 speech recordings by 24 professional actors, each saying two fixed sentences. One file is a byte-identical copy of another and was removed. We use the four project classes (671 clips: neutral 96, happy 191, sad 192, angry 192).
+
+\textbf{Azerbaijani.} We annotated 48 segments of the film \emph{Qaynana} (1978) with speaker names; after dropping multi-speaker segments, 45 remain. The other 396 clips come from the ADA University annotations of 13 films and series (including one animation), labelled by one annotator each and without speaker IDs. We selected 100 clips per emotion, spread across films, from segments of 1--8\,s that do not overlap other labelled segments. We excluded \emph{Qaynana} from this selection, because the same voices could otherwise appear on both sides of a split. Table~\ref{tab:data} summarises the data.
+
+\begin{table}[t]
+\centering\small
+\caption{Data used for the four-class task.}
+\label{tab:data}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrr@{}}
+\toprule
+ & English & Azerbaijani \\
+\midrule
+Clips & 671 & 441 \\
+Neutral/happy/sad/angry & 96/191/192/192 & 110/115/101/115 \\
+Evaluation groups & 24 actors & 14 films \\
+Annotators per clip & acted labels & 1 \\
+\bottomrule
+\end{tabular}
+\vspace{-3mm}
+\end{table}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Macro-F1 for four emotions. Training language $\rightarrow$ test language. ``norm'' = per-corpus feature standardisation. Classical models use MFCC + prosody features. Uniform guessing gives about 0.25; the majority-class baseline gives 0.111 (English) and 0.124 (Azerbaijani). 95\% intervals for the best results: EN$\rightarrow$EN RF [0.59, 0.67]; AZ$\rightarrow$AZ LR [0.27, 0.35]; EN$\rightarrow$AZ norm LR [0.27, 0.35]; EN+AZ$\rightarrow$AZ norm LR [0.31, 0.38].}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Model & EN$\rightarrow$EN & AZ$\rightarrow$AZ & EN$\rightarrow$AZ & EN$\rightarrow$AZ norm & AZ$\rightarrow$EN & AZ$\rightarrow$EN norm & EN+AZ$\rightarrow$AZ norm & EN+AZ$\rightarrow$EN \\
+\midrule
+Logistic regression & 0.634 & 0.307 & 0.185 & \textbf{0.320} & 0.262 & 0.392 & \textbf{0.344} & 0.553 \\
+SVM (RBF) & 0.635 & 0.264 & 0.166 & 0.284 & 0.121 & 0.280 & 0.278 & 0.536 \\
+Random forest & \textbf{0.636} & 0.302 & \textbf{0.252} & 0.250 & 0.226 & \textbf{0.439} & 0.307 & \textbf{0.635} \\
+CNN (log-Mel) & 0.573 & 0.289 & 0.217 & -- & 0.261 & -- & 0.309$^{*}$ & -- \\
+\bottomrule
+\multicolumn{9}{@{}l}{\footnotesize $^{*}$CNN without normalisation (it uses spectrograms, not the standardised feature vectors).}
+\end{tabular}
+\vspace{-2mm}
+\end{table*}
+
+\textbf{Validation.} We checked the data before running any model, and this changed our protocol. An earlier version of the project counted multi-speaker labels such as ``Eli, Cennet'' as separate speakers, which put the same person in training and test data; we fixed this. For the ADA clips we verified checksums and confirmed that each label matches both original exports. Every clip's length also matches its annotated time range to within 1\,ms; a random pairing would match about 0.6\% of the time, so the file-to-label mapping is correct. Four near-silent clips (below $-45$\,dBFS) were excluded, and no clip duplicates another. All audio is converted to 16\,kHz mono, and leading and trailing silence is trimmed.
+
+\section{Methods}
+\textbf{Features.} For the classical models we compute 40 MFCCs with deltas and take their means and standard deviations (160 values). We add 20 prosodic statistics: YIN pitch~\cite{decheveigne2002} in semitones, energy, zero-crossing rate, spectral centroid, roll-off and flatness, onset rate and duration. We test MFCCs, prosody and their combination separately, because prosody is the feature set one would expect to carry emotion across languages.
+
+\textbf{Models.} A majority-class model gives the floor. We use logistic regression as a linear baseline, an RBF SVM, and a random forest (300 trees). The linear models use balanced class weights because happy, sad and angry are twice as frequent as neutral in RAVDESS. The SVM is wrapped in probability calibration so that the demo can show class probabilities. The CNN has four convolution blocks (16--64 channels) with average and max pooling and 61k parameters. We kept it small on purpose: with a few hundred clips per language, a larger network would mainly memorise speakers. It is trained on 3\,s log-Mel windows (64 bands) with SpecAugment; predictions for a clip are averaged over its windows.
+
+\section{Experimental Setup}
+English results use six speaker-independent folds of four actors each, balanced by gender. Azerbaijani results use leave-one-film-out cross-validation (14 folds). Holding out a whole film is the smallest split that guarantees speaker independence without speaker IDs, and it also keeps one film's recording and mixing chain on one side. Hyperparameters are chosen by grouped 3-fold search inside each training fold; the CNN's number of epochs is chosen by early stopping on held-out training actors or films. For cross-language tests we train on all clips of one language and test on all clips of the other, with and without standardising each corpus's features by its own mean and variance. This normalisation uses no labels from the target corpus. Combined training adds all English clips to the Azerbaijani training folds and vice versa.
+
+The main metric is macro-F1, because the classes are unbalanced and accuracy would reward the majority class. We report 95\% bootstrap intervals that resample actors or films rather than clips, since clips from one speaker or film are correlated. For noise robustness, models trained on clean English audio are tested with white noise and with film background audio mixed in at 20 to 0\,dB SNR. Efficiency is measured on 2 CPU cores, one clip at a time.
+
+\section{Results and Discussion}
+Table~\ref{tab:main} gives the main results. We now discuss within-language results; the cross-language columns are discussed in Section~\ref{sec:cross}.
+
+
+
+\textbf{English.} All classical models reach a macro-F1 of 0.63--0.64 and cannot be separated by their intervals. Angry is recognised best (F1 about 0.80) and neutral worst (0.41--0.48). Neutral is mostly confused with sad, which fits the low arousal of both (Fig.~\ref{fig:cm}). Combining MFCC and prosodic features helps slightly over either set alone (best single set 0.632). The CNN is lower (0.573 [0.54, 0.61]) and makes different errors: it recalls neutral better (69\% vs.\ 44\% for the SVM) but confuses happy with angry in a third of cases. With about 500 training clips per fold, the learned representation does not beat hand-crafted statistics. For context, the same models reach 0.74 on three classes (without sad) and 0.52 on all eight RAVDESS classes. Learning curves on the three-class task flatten at about 80 clips per class (0.730; 0.738 with 160) and 16 training speakers.
+
+\textbf{Azerbaijani.} On unseen films, all models are only slightly above chance. The best results are 0.315 [0.26, 0.36] (random forest on MFCCs) and 0.311 [0.27, 0.35] (logistic regression on prosody); the CNN gives 0.289. Only three intervals exclude 0.25, and only just, and per-fold scores vary widely between films (standard deviation 0.08--0.12). Sad is recognised worst (F1 0.15--0.29). The errors still follow arousal: happy and angry are mistaken for each other in about a third of cases, and sad is most often predicted as neutral (Fig.~\ref{fig:cm}). The models pick up some arousal information but almost no valence. This is clearly below what the learning curves would predict for 100 clips per class. We therefore looked at the features themselves: in the ADA clips, the class means of pitch span only 11.5--13.4 semitones and those of the spectral centroid only 1.94--2.04\,kHz, compared with 8.2--14.3 semitones and 1.59--2.05\,kHz in RAVDESS. In film audio, the four classes are much less separated acoustically. Plausible reasons are that film dialogue is mixed with music and normalised in loudness, and that the annotators labelled scenes partly from context; a single annotator per clip means we cannot measure label noise. An earlier pilot result of 0.57 (three classes, leave-one-speaker-out within \emph{Qaynana}) was much higher; there, training and test speakers shared one film's recording conditions. We consider the film-level result the more realistic estimate.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{cross_language_matrix.png}
+\caption{Macro-F1 for four emotions by training data, for Azerbaijani (left) and English (right) test sets, with 95\% intervals over films or actors. The dotted line marks uniform guessing.}
+\label{fig:cross}
+\vspace{-2mm}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{confusion_matrices.png}
+\caption{Confusion matrices (counts and row-normalised recall) for English (SVM and CNN, speaker-independent), Azerbaijani (random forest, leave-one-film-out) and English$\rightarrow$Azerbaijani transfer with per-corpus normalisation.}
+\label{fig:cm}
+\vspace{-2mm}
+\end{figure*}
+
+\subsection{Cross-language Evaluation}\label{sec:cross}
+Figure~\ref{fig:cross} shows the transfer results. Training on English and testing on Azerbaijani gives 0.17--0.25, which is at or below guessing. The linear models predict ``sad'' for 79\% of Azerbaijani clips: relative to RAVDESS, every film clip looks quiet and low in energy. Standardising each corpus separately raises English$\rightarrow$Azerbaijani logistic regression to 0.320 [0.27, 0.35], which matches training on Azerbaijani itself (0.307). In the other direction it raises Azerbaijani$\rightarrow$English to 0.439 [0.41, 0.46] with the random forest (from 0.12--0.26). That a simple per-corpus shift fixes much of the gap supports the explanation from cross-corpus SER~\cite{schuller2010}: the drop is caused mostly by differences between the corpora (recording, mixing, acting style), and our design cannot separate these from language.
+
+Combined training helps Azerbaijani only together with normalisation. Logistic regression on English plus the other films gives 0.344 [0.31, 0.38], our best Azerbaijani result, against 0.295 when trained on Azerbaijani alone with the same fixed hyperparameters; the intervals overlap. Adding Azerbaijani data hurts English for the linear models (logistic regression from 0.625 to 0.553, SVM from 0.623 to 0.536), while the random forest is unaffected (0.633 to 0.635). The CNN transfers worst, probably because it learns spectral detail specific to each corpus.
+
+\subsection{Noise Robustness}
+Figure~\ref{fig:noise} shows English results with added noise. White noise at 20\,dB SNR reduces the SVM to 0.110 and logistic regression to 0.219, while the CNN keeps 0.499. The classical models depend on pitch and spectral statistics, which white noise corrupts directly, whereas the CNN uses no explicit pitch and was trained with SpecAugment masking, which probably makes it less sensitive to corrupted frequency bands. Film background noise is less damaging for all models (0.42--0.53 at 20\,dB).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{noise_robustness.png}
+\caption{English four-class macro-F1 with white noise (left) and film background (right) added at decreasing SNR.}
+\label{fig:noise}
+\vspace{-3mm}
+\end{figure}
+
+\subsection{Computational Efficiency}
+All final models run more than 30 times faster than real time on 2 CPU cores (Table~\ref{tab:eff}). For the classical models, most of the time goes to feature extraction (15--17\,ms, mostly the prosodic features), while the classifiers take 0.3--43\,ms. The CNN is the fastest end to end: its Mel spectrogram takes 1.6\,ms and the network 2.5\,ms. The random forest is the largest and slowest model with no accuracy gain. Memory stays below 47\,MB at peak. For an embedded system, the CNN or logistic regression would be the choice.
+
+\begin{table}[t]
+\centering\small
+\caption{CPU cost of the English four-class models (median of 50 clips, mean length 1.9\,s).}
+\label{tab:eff}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Size & Params & ms/clip & RTF \\
+\midrule
+Logistic regr. & 9\,KB & 724 & 15.9 & 0.008 \\
+SVM & 886\,KB & 110k$^{a}$ & 17.2 & 0.009 \\
+Random forest & 7.5\,MB & 55k$^{b}$ & 60.7 & 0.031 \\
+CNN & 252\,KB & 61k & 4.1 & 0.002 \\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{a}$support-vector values; $^{b}$tree nodes. RTF = real-time factor.}
+\end{tabular}
+\vspace{-3mm}
+\end{table}
+
+\section{Limitations}
+Both datasets are acted. RAVDESS uses two fixed sentences, and the film clips are scripted dialogue mixed with music, so the results say nothing direct about spontaneous or call-centre speech; we did not test on such data. The Azerbaijani labels come from one annotator per clip and were not re-checked, and the ADA clips have no speaker IDs, so we cannot balance speakers within a film. Language is confounded with corpus: the two languages also differ in recording era, mixing and acting style. The ADA subset was selected from the files available to us, about half of the original segments, so it is not a random sample, and two films lack one emotion entirely. We did not tune the CNN beyond early stopping. A comparison with pretrained wav2vec~2.0 / HuBERT embeddings is implemented but was not run, because the models could not be downloaded in our build environment. Finally, we planned an escalation-detection extension but dropped it, as no conversation-level escalation labels exist to evaluate it.
+
+\section{Conclusion}
+On clean English acted speech, simple features with linear or tree models recognise four emotions with a macro-F1 of about 0.64, at a cost of a few milliseconds per clip. The same pipeline is close to chance on unseen Azerbaijani films, and direct transfer from English fails. Per-corpus normalisation and combined training recover part of the gap, reaching 0.344 at best. Our results suggest that the Azerbaijani gap is caused less by the amount of data than by the nature of film audio and by label quality. The next steps are a second annotation of a sample of ADA clips to measure label agreement, speaker information for those clips, and Azerbaijani recordings that are not taken from films. The demo application and timeline show the full pipeline, but its Azerbaijani predictions should be read with these results in mind.
+
+\vspace{-1mm}
+\begin{thebibliography}{10}\small\setlength{\itemsep}{0pt}
+\bibitem{akcay2020} M.~B. Ak\c{c}ay and K.~O\u{g}uz, ``Speech emotion recognition: Emotional models, databases, features, preprocessing methods, supporting modalities, and classifiers,'' \emph{Speech Communication}, vol.~116, pp.~56--76, 2020.
+\bibitem{baevski2020} A.~Baevski, H.~Zhou, A.~Mohamed, and M.~Auli, ``wav2vec 2.0: A framework for self-supervised learning of speech representations,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{decheveigne2002} A.~de~Cheveign\'e and H.~Kawahara, ``YIN, a fundamental frequency estimator for speech and music,'' \emph{J. Acoust. Soc. Am.}, vol.~111, no.~4, pp.~1917--1930, 2002.
+\bibitem{eyben2016} F.~Eyben et al., ``The Geneva minimalistic acoustic parameter set (GeMAPS) for voice research and affective computing,'' \emph{IEEE Trans. Affective Computing}, vol.~7, no.~2, pp.~190--202, 2016.
+\bibitem{livingstone2018} S.~R. Livingstone and F.~A. Russo, ``The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS),'' \emph{PLOS ONE}, vol.~13, no.~5, e0196391, 2018.
+\bibitem{mammadli2025} U.~Mammadli, A.~Huseynova, L.~Majid, and S.~Rustamov, ``Cross-linguistic speech emotion detection using convolutional neural networks,'' in \emph{Proc. CSCI 2024}, Springer, 2025, pp.~299--310. doi:10.1007/978-3-031-95130-5\_24.
+\bibitem{park2019} D.~S. Park et al., ``SpecAugment: A simple data augmentation method for automatic speech recognition,'' in \emph{Proc. Interspeech}, 2019, pp.~2613--2617.
+\bibitem{schuller2010} B.~Schuller et al., ``Cross-corpus acoustic emotion recognition: Variances and strategies,'' \emph{IEEE Trans. Affective Computing}, vol.~1, no.~2, pp.~119--131, 2010.
+\end{thebibliography}
+
+\vspace{1mm}\noindent\footnotesize\textbf{AI use.} We used Claude (Anthropic) as a coding and writing assistant for the code, tests, report and slides. The team made the research decisions, annotated \emph{Qaynana}, obtained the ADA permission, ran the experiments, and checked all reported numbers against the experiment outputs.
+\end{document}

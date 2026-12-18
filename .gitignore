@@ -11,3 +11,9 @@ data/processed/azerbaijani/imported/
 data/processed/azerbaijani/azerbaijani_labels_clean_with_ada.csv
 data/processed/azerbaijani/ada_selection/*.csv
 results/tables/ada_clip_checks.csv
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+.venv/

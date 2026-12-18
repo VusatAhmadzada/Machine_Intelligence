@@ -21,7 +21,7 @@ from make_annotation_batches import make_batches  # noqa: E402
 from models import CNNClassifier, _windows, fit_classical  # noqa: E402
 from prepare_azerbaijani import clean_annotations, find_overlaps, normalise_speaker  # noqa: E402
 from run_experiments import corpus_standardise, inner_validation_split  # noqa: E402
-from train import resolve_manifest_filepath  # noqa: E402
+from datasets import resolve_manifest_filepath  # noqa: E402
 
 SR = 16000
 
@@ -461,3 +461,15 @@ def test_missing_private_manifest_gives_clear_error(tmp_path, monkeypatch):
     with pytest.raises(FileNotFoundError, match="not published"):
         datasets.load_azerbaijani()
     assert len(datasets.load_azerbaijani(include_ada=False)) >= 45
+
+
+def test_resolve_manifest_filepath_accepts_filename_only(tmp_path):
+    root = tmp_path / "project"
+    source = root / "data" / "raw" / "azerbaijani" / "source"
+    manifest = root / "data" / "processed" / "azerbaijani" / "manifest.csv"
+    source.mkdir(parents=True)
+    manifest.parent.mkdir(parents=True)
+    audio = source / "Qaynana.wav"
+    audio.touch()
+    resolved = resolve_manifest_filepath("Qaynana.wav", manifest, "azerbaijani", project_root=root)
+    assert Path(resolved) == audio
