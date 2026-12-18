@@ -1,12 +1,12 @@
 # Recorded presentation: script and recording plan
 
-Total: about 9 minutes, with a 10-minute limit.
+Total: about 9:40, with a 10-minute limit.
 
 | Speaker | Slides | Time |
 |---|---|---|
 | Dilara | 1-4: question, data, evaluation design | about 3:00 |
 | Habib | 5-7: methods, English results, Azerbaijani results | about 3:00 |
-| Vusat | 8-11: cross-language results, cost, live demo, conclusion | about 3:00 |
+| Vusat | 8-12: cross-language results, cost, live demo, conclusion, thank you | about 3:00 |
 
 Lines in *italics* tell you what to show on screen. Everything else is spoken. The
 numbers come from `results/`. If you rerun the experiments and a number changes,
@@ -127,11 +127,17 @@ Now English, with the English model. It predicts angry. To be fair, this actor w
 
 *Switch the screen share back to the slides.*
 
-## Slide 11 - What we learned · Vusat · 0:35
+## Slide 11 - What we learned · Vusat · 0:45
 
 *Conclusion slide.*
 
-To sum up. On English acted speech, simple features and models reach about 0.64 macro-F1 and cost a few milliseconds per clip. On unseen Azerbaijani films, every model is close to chance, and transfer between the languages only works after normalising each corpus. Our main limitations are acted speech, one annotator per Azerbaijani clip and no speaker IDs. The next step is a second annotation to measure label quality. Our AI use disclosure is in the README. Thank you.
+To sum up. On English acted speech, simple features and models reach about 0.64 macro-F1 and cost a few milliseconds per clip. On unseen Azerbaijani films, every model is close to chance, and transfer between the languages only works after normalising each corpus. Our main limitations are acted speech, one annotator per Azerbaijani clip and no speaker IDs. The next step is a second annotation to measure label quality. The box at the bottom is our AI use disclosure, the same text as in the README: we used Claude as a coding and writing assistant, while the research question, the datasets, the annotation and the data permission were handled by the team, and we ran the experiments and checked every reported number ourselves.
+
+## Slide 12 - Thank you · Vusat · 0:05
+
+*Thank-you slide.*
+
+Thank you very much for your attention.
 
 ---
 

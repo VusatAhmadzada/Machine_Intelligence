@@ -11,6 +11,14 @@ const N = JSON.parse(fs.readFileSync(path.join(HERE, "numbers.json"), "utf8"));
 const v = (key) => { if (!(key in N)) throw new Error(`missing number ${key}`); return N[key].replace(/--/g, "–"); };
 const num = (key) => parseFloat(N[key]);
 const NOTES = speakerNotes(fs.readFileSync(path.join(HERE, "speaking_script.md"), "utf8"));
+const AI_DISCLOSURE = aiDisclosure(fs.readFileSync(path.join(HERE, "..", "README.md"), "utf8"));
+
+// the slide shows the README's "AI use disclosure" section word for word
+function aiDisclosure(md) {
+  const m = md.match(/\n## AI use disclosure\s*\n([\s\S]*?)\n## /);
+  if (!m) throw new Error("README has no '## AI use disclosure' section");
+  return m[1].trim().replace(/\s+/g, " ").replace(/\*/g, "");
+}
 
 // speaker notes = the spoken text of each "## Slide N" section of the script
 function speakerNotes(md) {
@@ -303,8 +311,21 @@ function chartBase(extra) {
   });
   T(s, "Limitations: acted speech only · one annotator per Azerbaijani clip · no speaker IDs · not tested on call-centre audio", { x: 0.6, y: 3.45, w: 8.8, h: 0.55, fontSize: 13, color: "CBD5E1", valign: "top" });
   T(s, "Next: a second annotation of ADA clips to measure label quality; non-film Azerbaijani recordings.", { x: 0.6, y: 4.0, w: 8.8, h: 0.4, fontSize: 13, color: "CBD5E1" });
-  T(s, "AI use disclosure: see the project README  ·  Thank you", { x: 0.6, y: 4.85, w: 8.8, h: 0.35, fontSize: 11, color: "94A3B8" });
+  s.addShape(pres.shapes.RECTANGLE, { x: 0.6, y: 4.5, w: 8.8, h: 0.92, fill: { color: "243650" }, line: { color: "334A6B", width: 0.75 }, objectName: "AI use disclosure panel" });
+  T(s, [
+    { text: "AI use disclosure.  ", options: { bold: true, color: "FFFFFF" } },
+    { text: AI_DISCLOSURE, options: { color: "CBD5E1" } },
+  ], { x: 0.75, y: 4.56, w: 8.5, h: 0.8, fontSize: 9.5, valign: "middle", paraSpaceAfter: 0 });
   note(s, 10);
+}
+
+// 12. Thank you
+{
+  const s = pres.addSlide({ masterName: "DARK" });
+  const dots = [HEX.accent4, HEX.accent2, HEX.accent3, HEX.accent1];
+  dots.forEach((c, i) => s.addShape(pres.shapes.OVAL, { x: 4.29 + i * 0.42, y: 1.75, w: 0.26, h: 0.26, fill: { color: c }, line: { color: c }, objectName: `emotion dot ${i + 1}` }));
+  T(s, "Thank you very much for your attention!!!", { x: 0.6, y: 2.25, w: 8.8, h: 1.2, fontFace: "Cambria", fontSize: 36, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+  note(s, 11);
 }
 
 pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
