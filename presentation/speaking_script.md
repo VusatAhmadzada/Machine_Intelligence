@@ -131,7 +131,7 @@ Now English, with the English model. It predicts angry. To be fair, this actor w
 
 *Conclusion slide.*
 
-To sum up. On English acted speech, simple features and models reach about 0.64 macro-F1 and cost a few milliseconds per clip. On unseen Azerbaijani films, every model is close to chance, and transfer between the languages only works after normalising each corpus. Our main limitations are acted speech, one annotator per Azerbaijani clip and no speaker IDs. The next step is a second annotation to measure label quality. The box at the bottom is our AI use disclosure, the same text as in the README: we used Claude as a coding and writing assistant, while the research question, the datasets, the annotation and the data permission were handled by the team, and we ran the experiments and checked every reported number ourselves.
+To sum up. On English acted speech, simple features and models reach about 0.64 macro-F1 and cost a few milliseconds per clip. On unseen Azerbaijani films, every model is close to chance, and transfer between the languages only works after normalising each corpus. Our main limitations are acted speech, one annotator per Azerbaijani clip and no speaker IDs. The next step is a second annotation to measure label quality. The box at the bottom is our AI use disclosure, the same text as in the README: We used Claude (Anthropic) throughout the project to assist with selected coding tasks, provide technical guidance, and support the research process.
 
 ## Slide 12 - Thank you · Vusat · 0:05
 

@@ -57,6 +57,7 @@ def document_texts() -> dict[str, str]:
     if pdf.exists():
         out = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True)
         body = out.stdout.split("References")[0]  # bibliography holds volume/page numbers, not results
+        body = re.sub(r"(https?://|doi:)\S+(\n\S+/\S*)?", " ", body)  # links and DOIs, possibly wrapped
         body = re.sub(r"(?m)^(\s*)\d{1,2}\.\d(?=\s+[A-Z][a-z])", r"\1", body)  # section numbers
         texts["report/final_report.pdf"] = body
     pptx = ROOT / "presentation/slides.pptx"

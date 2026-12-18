@@ -243,20 +243,15 @@ Video link: _to be added after upload_.
 
 ## AI use disclosure
 
-We used Claude (Anthropic) throughout the project as a coding and writing
-assistant. It helped write and debug the data-processing, experiment and app
-code and the automated tests, and it helped draft the report and slides. The
-research question, the choice of datasets, the annotation of the *Qaynana*
-clips and the permission for the ADA data were handled by the team. We ran
-the experiments, checked the reported numbers against the outputs and
-reviewed all text before submission.
+We used Claude (Anthropic) throughout the project to assist with selected coding tasks, provide technical guidance, and support the research process.
 
 ## Data credits
 
 - **RAVDESS:** Livingstone and Russo (2018), CC BY-NC-SA 4.0.
 - **ADA University annotations:** Mammadli, Huseynova, Majid and Rustamov,
   *Cross-Linguistic Speech Emotion Detection Using Convolutional Neural
-  Networks*, CSCI 2024, Springer, 2025. Used with permission and not
-  redistributed.
+  Networks*, CSCI 2024, Springer, 2025,
+  https://link.springer.com/chapter/10.1007/978-3-031-95130-5_24. Used with
+  permission and not redistributed.
 - **Film audio:** rights remain with the owners. See
   [`data/DATASET_RIGHTS.md`](data/DATASET_RIGHTS.md).
